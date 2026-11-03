@@ -67,13 +67,13 @@ Let $\Ap{n}=\sum_{k}(-1)^{n+k}\binom nk\binom{n+k}k^2$ be the Ap\'ery numbers at
 $\Sm{m}{n}=\sum_k(-1)^{n+k}k^m\binom nk\binom{n+k}k^2$ their moments. In OEIS A357559, P.~Bala conjectured that
 $n^2(2n+1)^2\mid \Sm{2}{2n}$, that $n^2(2n+1)^3\mid 3\Sm{3}{2n}$, and that $C_m\Sm{m}{2n}$ is divisible by
 $n^3(2n+1)^2$ for even $m\ge4$ and by $n^2(2n+1)^4$ for odd $m\ge5$, where $C_m$ is the product of the odd primes
-$\le m$. We prove the first two conjectures, the even-$m$ conjecture for $m=4,6,8,10$, and the odd-$m$ conjecture for
+$\le m$. We prove the first two of these (Bala's conjectures~1 and~4), the even-$m$ conjecture for $m=4,6,8,10$, and the odd-$m$ conjecture for
 $m=5,7,9,11$. In each case we prove a sharp statement valid for
 every $M\ge1$, such as $M^3(M+1)^3\mid 24\,\Sm{4}{M}$. The proofs combine a contiguity relation expressing $\Sm{m}{M}$
 through $\Ap{M}$ and $\Ap{M-1}$, certified by Gosper's algorithm, with Ap\'ery's recurrence and Lucas congruences.
 The cases $m\le 8$ are formalised in Lean~4 with Mathlib; the cases $m=9,10,11$ rest on a computer-certified finite
 case analysis. We also prove a reflection formula that explains the structure of these arguments, determine
-$\Sm{m}{p-1}\bmod p^4$ and $\Sm{m}{p}\bmod p^3$ for primes $p$ in terms of Bernoulli numbers, and formulate a uniform
+$\Sm{m}{p-1}\bmod p^4$ for $m\le p$ and $\Sm{m}{p}\bmod p^3$ for $m<p$, for primes $p\ge5$, in terms of Bernoulli numbers, and formulate a uniform
 conjecture whose constants are von Staudt--Clausen denominators.
 \end{abstract}
 
@@ -156,7 +156,7 @@ $8\mid c_m$. In (iv), $4n^2(2n+1)^4\mid c'_m\Sm{m}{2n}$ and $c'_m$ is twice an o
 For $m=5$ the hand proof of Section~\ref{sec:m5} gives the even-$M$ constant $60$, which already suffices for Bala's
 statement; the sharp constant $c'_5=30$ is obtained by the valuation method of Section~\ref{sec:valuation} and is
 part of the Lean formalisation (\code{main5\_even}). Bala's $C_m$ contains primes that are not needed: the prime $5$
-for $m=8$, and the prime $7$ for $m=10$. For odd $m$ the all-$M$ constant $c_m$ alone does not give Bala's
+for $m=8$, and the prime $7$ for $m=10$ and for $m=11$ ($c'_{11}/2=165$ while $C_{11}=1155$). For odd $m$ the all-$M$ constant $c_m$ alone does not give Bala's
 statement; the even-$M$ refinement $c'_m$ is what is used in Corollary~B(d).
 \end{remark}
 
@@ -199,10 +199,11 @@ and the valuation reduction \code{ValGlue.dvd\_of\_val\_le}.}
 
 The cases $m=9,10,11$ are proved by the valuation method of Section~\ref{sec:valuation}. It is a finite case analysis
 over residue classes of $M$ modulo small prime powers. A program produces it together with a certificate (one
-identity and one divisibility fact per residue class), and the certificate is checked independently. The scripts are
-in the repository directory \code{scripts/} and the certificates in \code{certificates/}. For these three values of
-$m$ we do not claim a Lean verification. For $m=5,\dots,8$ the same certificates were translated mechanically into
-Lean (Section~\ref{subsec:leanval}).
+identity and one divisibility fact per residue class). The certificates are re-checked by a second, independently
+written program, which re-derives the chain identities, the Lucas-type relations and every class-wise bound from
+scratch (Section~\ref{subsec:indep}). The scripts are in the repository directory \code{scripts/} and the
+certificates in \code{certificates/}. For these three values of $m$ we do not claim a Lean verification. For
+$m=5,\dots,8$ the same class analysis was turned mechanically into Lean proofs (Section~\ref{subsec:leanval}).
 
 \subsection{What remains open}
 Bala's conjectures~2 and~3 for general $m$ remain open. The proofs above treat one $m$ at a time. Each needs three
@@ -280,7 +281,7 @@ from such a certificate. Note $r(-1-n)=r(n)$.
 Let $p$ be an odd prime, $a\ge0$ and $0\le b<p$. Then $\Ap{pa+b}\equiv\Ap{a}\Ap{b}\pmod p$.
 \end{lemma}
 
-This is classical. Lucas congruences for Ap\'ery numbers go back to Gessel \cite{Gessel}, and Malik and Straub
+This is classical. Lucas congruences for the Ap\'ery numbers of $\zeta(3)$ go back to Gessel \cite{Gessel}, and Malik and Straub
 \cite{MalikStraub} treat all sporadic Ap\'ery-like sequences, this one included. The proof is elementary, and we
 sketch it.
 
@@ -384,7 +385,7 @@ the certificates.
 
 \subsection{The general shape}
 For each $1\le m\le12$ a relation \eqref{eq:contig} with a certificate of the above shape has been found and
-verified symbolically; $P_c$ has total degree $2m-2$. In all these cases
+verified symbolically; for $2\le m\le12$, $P_c$ has total degree $2m-2$ (for $m=1$ it is $7M+5k$). In all these cases
 \[
   D_m=5\prod_{j=2}^{m}(M+j)\quad(m\ge2),\qquad D_1=5(M+1),
 \]
@@ -648,8 +649,8 @@ for $\vp{T}$, except for the explicit factor $5$.
 \emph{The prime $5$.} If $5\mid M$, then $\vp[5]{T}=1\le\vp[5]{B}$ by (F5). If $5\mid M+1$, then
 $\vp[5]{B}=2\vp[5]{M+1}+\vp[5]{C}\ge2\vp[5]{M+1}+1$ by (I$_1$) and (F5). If $5\mid M+j$ with $j\in\{2,3,4\}$, then
 $\vp[5]{B}\ge\vp[5]{M+j}$ as above, but one more factor of $5$ is needed. We obtain it from the relation itself:
-write $24B=T'H$ with $T'=T/5$, which is possible by the other cases. Then \eqref{eq:C4} times $24$ gives
-$120\,\Sm{4}{M}=M^3(M+1)^3H$, and $5\nmid M(M+1)$ forces $5\mid H$.
+since $5\nmid M(M+1)$ and $5$ divides no other factor among $M+2,M+3,M+4$, \eqref{eq:C4} gives
+$\vp[5]{B}=1+\vp[5]{M+j}+\vp[5]{\Sm{4}{M}}\ge1+\vp[5]{M+j}=\vp[5]{T}$.
 
 \emph{The prime $3$.} Suppose $3\mid M$. Among $M+1,\dots,M+4$ only $M+3$ is divisible by $3$, and one of
 $\vp[3]{M}$, $\vp[3]{M+3}$ equals $1$. From (I$_3$), $2\vp[3]{M}+\vp[3]{B}=\vp[3]{M+3}+\vp[3]{G}$. If
@@ -696,7 +697,7 @@ conjecture~3 at $m=5$ \textup{(}$C_5=15$\textup{)}.
 \end{theorem}
 
 The constant in (a) is sharp: $60\Sm{5}{M}$, $40\Sm{5}{M}$ and $24\Sm{5}{M}$ each fail for some odd $M$. The
-exponents cannot be raised either: $M^3$ and $(M+1)^5$ fail with any bounded constant. The constant in (b) is not
+exponents cannot be raised either. For $M^3$ this follows from Theorem~\ref{thm:P2}: $\Sm{5}{p}\equiv2p^2B_4=-p^2/15\pmod{p^3}$, so $\vp{\Sm{5}{p}}=2$ for every prime $p\ge7$. For $(M+1)^5$ it is numerical: $\vp{\Sm{5}{p-1}}=4$ exactly for all primes $7\le p\le397$. The constant in (b) is not
 sharp. The valuation method of Section~\ref{sec:valuation} proves $M^2(M+1)^4\mid30\,\Sm{5}{M}$ for even $M$
 (certificate \code{a357559\_valprover\_m5\_even}; Lean \code{main5\_even}), and $15\Sm{5}{M}$ fails at
 $M=2,6,10,\dots$. Below we give the hand proof of (a) and (b).
@@ -707,8 +708,11 @@ Put
 P=55M^5+160M^4+260M^3+125M^2+3M-12,\qquad Q=5M^5+10M^4+15M^3+M-4,\\
 w_1=5M^4+20M^3+25M^2-17M-12,\qquad u_2=5M^6+65M^5+295M^4+510M^3+134M^2-338M-152,
 \end{gather*}
-and let $u_3,u_4,u_5\in\Z[M]$ be the polynomials of degrees $7,8,9$ produced by the recurrence (they are listed
-in the repository script \code{a357559\_m5\_certify.py}). Define
+and let $u_3,u_4,u_5$ be the polynomials of degrees $7,8,9$ produced by the recurrence (they are listed
+in the repository script \code{a357559\_m5\_certify.py}). They are uniquely determined as the cofactors in the
+identities (I$_3$)--(I$_5$) below, and they lie in $\Z[M]$, with leading terms $55M^7$, $610M^8$ and $6765M^9$.
+Because they have integer coefficients, each congruence for them on a residue class below can be checked on
+finitely many residues. Define
 \begin{gather*}
 B=P\Ap{M}+Q\Ap{M-1},\qquad C=Q\Ap{M+1}-w_1\Ap{M},\qquad X_2=u_2\Ap{M+1}-(M+2)w_1\Ap{M+2},\\
 X_3=(M+3)u_2\Ap{M+3}-u_3\Ap{M+2},\quad X_4=u_4\Ap{M+3}-(M+4)u_3\Ap{M+4},\quad X_5=(M+5)u_4\Ap{M+5}-u_5\Ap{M+4}.
@@ -817,7 +821,10 @@ Fix $m$ and a contiguity relation of the shape of Section~\ref{sec:contig},
   D_m(M)\Sm{m}{M}=M^a(M+1)^{b_0}B,\qquad B=\Pt(M)\Ap{M}+\Qt(M)\Ap{M-1},\qquad D_m=5\prod_{j=2}^m(M+j),
 \]
 with $(a,b_0)=(3,1)$ for even $m\ge4$ and $(2,2)$ for odd $m\ge5$. The program asserts both shapes. The relation
-itself is a Gosper-certified identity (Lemma~\ref{lem:telescoping}), verified symbolically, and in Lean for $m\le8$.
+itself is a Gosper-certified identity (Lemma~\ref{lem:telescoping}); the certificate identity \eqref{eq:cert} is
+verified symbolically by \code{scripts/a357559\_pipeline\_fast.py} and, independently, by
+\code{scripts/independent/check\_cert.py}, and in Lean for $m\le8$. (The prover itself only re-checks the relation
+numerically.)
 Let
 \[
   T=5(M+1)^2\prod_{j=2}^m(M+j)=(M+1)^2D_m .
@@ -920,12 +927,29 @@ and $p=5$. Fix such a $p$ and $M\ge1$, and let $r$ be the class of $M$. The sett
 in $v$. For $v=\vp{M+i_0}\ge e$ it gives $t_0+t_1v\le\vp{c}+b_0+b_1v\le\vp{c}+\vp{B}$. The first inequality is the
 settled condition. The second holds because (I$_j$) is an identity and $\ell_j\le\vp{X_j}$ holds on the whole class,
 by (3) or by (4) together with the Lucas congruence. If no index is exceptional, $v$ does not occur and the same
-argument applies.
+argument applies. Finally, if $B=0$ then $\vp{B}=\infty$ and $T\mid cB$ trivially.
 \end{proof}
 
-Every step of the method was re-derived by hand. Independently, the checking mode of the program evaluates every
+\subsection{Independent verification of the certificates}\label{subsec:indep}
+Every step of the method was re-derived by hand. The certificates are also checked by a second program, written
+independently of the prover (\code{scripts/independent/}):
+\begin{itemize}[leftmargin=*]
+  \item \code{check\_cert.py} verifies the Gosper certificate identity \eqref{eq:cert} symbolically for
+        $6\le m\le11$, checks that $D_m,P_m,Q_m$ and the certificate have integer coefficients, and checks the
+        contiguity relation exactly for $1\le M\le400$;
+  \item \code{chain\_indep.py} re-derives the cofactors $\alpha_j,\beta_j$ of the chain identities (I$_j$) by a
+        different method (inverting the transfer matrices of the recurrence), checks that they lie in $\Z[M]$, and
+        compares them with the prover's;
+  \item \code{verify\_cert.py} reads a certificate file and re-proves, with its own code, that the class list is
+        exhaustive, that each witness bound holds on the whole class (by the finitely many evaluations that
+        suffice for a polynomial in $\Z[M]$), that each Lucas-type relation follows from the Lucas congruence, the
+        parity of the $A_n$ or Lemma~(L5), and that each settled inequality holds for all $v\ge e$.
+\end{itemize}
+All checks pass for every certificate used in this paper, and deliberately corrupted certificates (an inflated bound,
+a missing class, a wrong constant) are rejected. In addition, the checking mode of the prover evaluates every
 certified bound $\vp{X_j(M)}\ge\ell_j$ against the actual integers for all $M<700$ in the class, and tests the final
-divisibility for $M<400$. The method reproduces the earlier cases exactly: $m=3$ ($c=6$, with $(a,b_0)=(2,1)$),
+divisibility for $M<400$; the final divisibilities and the minimality of the constants were also confirmed directly
+for all $M\le1500$. The method reproduces the earlier cases exactly: $m=3$ ($c=6$, with $(a,b_0)=(2,1)$),
 $m=4$ ($c=24$) and $m=5$ ($c=120$; $c=30$ for even $M$).
 
 \subsection{Results for $6\le m\le11$}
@@ -976,8 +1000,9 @@ Bala's $C_8=3\cdot5\cdot7$ does. So the relevant constant is the von Staudt--Cla
 than the product of the odd primes up to $m$.
 
 \subsection{Lean formalisation of the certificates}\label{subsec:leanval}
-For $m=5,6,7,8$ the certificates were translated mechanically into Lean. The generator
-\code{scripts/a357559\_lean\_valglue\_gen.py} re-runs the class analysis and emits a module
+For $m=5,6,7,8$ the class analysis was turned mechanically into Lean. The generator
+\code{scripts/a357559\_lean\_valglue\_gen.py} re-runs the class analysis (it does not read the certificate files;
+its residue classes agree with them) and emits a module
 \code{Bala357559Val$m$}. This module is a complete Lean proof of $T\mid cB$, and hence of
 $M^a(M+1)^{b_0+2}\mid c\Sm{m}{M}$, given the contiguity relation \code{contig$m$}. That relation is itself generated
 from the certificate by \code{scripts/a357559\_contig\_gen.py}. The structure of the generated proof is as follows.
@@ -1038,7 +1063,7 @@ $\Phi(N+1,N+1)=\binom{2N+2}{N+1}$.
 \begin{lemma}\label{lem:refl2}
 Under $n\mapsto-1-n$, the recurrence \eqref{eq:R} is invariant up to the signs of the outer terms. Consequently, for
 $\epsilon=\pm1$, the sequence defined by $a_n=\Ap{n}$ ($n\ge0$) and $a_{-1-n}=\epsilon(-1)^n\Ap{n}$ ($n\ge0$)
-satisfies \eqref{eq:R} for all $n\in\Z$. The naive extension $a_{-1-n}=\Ap{n}$ does not; it fails at $n=-1$.
+satisfies \eqref{eq:R} for all $n\in\Z$. The naive extension $a_{-1-n}=\Ap{n}$ does not; it already fails at $n=-1$ (and at every $n\le-1$).
 \end{lemma}
 
 \begin{proof}
@@ -1138,8 +1163,8 @@ Part~(1) has been verified for $m\le12$. It holds for $1\le j\le m$ and fails at
 
 \begin{remark}[What reflection does not explain]
 The base case $j=1$, i.e.\ $(M+1)^2\mid M^2\Pt-r(M)\Qt$ (equivalently $M^2B=(M+1)^2X_1$), is not covered.
-Numerically $\Pt(-1)=3\Qt(-1)$ for all $m\le12$ (part~(1) at $j=1$). But Theorem~\ref{thm:R} at $N=0$ gives no
-information here because $(M+1)\mid P,Q$, and the double root needs first-order information at $M=-1$. For each
+Numerically $\Pt(-1)=3\Qt(-1)$ for all $m\le12$ (part~(1) at $j=1$). But for $m\ge3$ Theorem~\ref{thm:R} at $N=0$ gives no
+information here because $(M+1)\mid P,Q$ (for $m=2$, where $b_0=0$, it gives $\Pt(-1)=3\Qt(-1)$ directly), and the double root needs first-order information at $M=-1$. For each
 fixed $m$ the base case is verified by computer algebra.
 \end{remark}
 
@@ -1194,7 +1219,7 @@ and
 \[
   U_k\equiv1+p\Big(H_{k-1}-\frac1k\Big),\qquad V_k\equiv1+p\Big(H_{k-1}+\frac2k\Big)\pmod{p^2}.
 \]
-Moreover $F(p-1,0)=F(p,0)=1$, and for $p\ge5$, $F(p,p)=\binom{2p}p^2\equiv4\pmod{p^3}$ by Wolstenholme's theorem
+Moreover $F(p-1,0)=1$ and $F(p,0)=-1$ (for $m\ge1$ the term $k=0$ does not contribute to $\Sm{m}{p-1}$ or $\Sm{m}{p}$), and for $p\ge5$, $F(p,p)=\binom{2p}p^2\equiv4\pmod{p^3}$ by Wolstenholme's theorem
 \cite{Wolstenholme}.
 \end{lemma}
 
@@ -1274,7 +1299,7 @@ $\Sm{m}{2}=18(2^{m+1}-1)$.
 \item Irregular primes give one extra factor. This was checked exactly ($\vp{\Sm{m}{p-1}}=4$) for
       $(p,m)=(37,34),(59,46),(101,70),(103,26),(691,14)$, and $\vp{\Sm{m}{p-1}}=3$ for the regular pair $(37,36)$.
 \item All congruences of Theorems~\ref{thm:P1} and~\ref{thm:P2} were also checked numerically for $5\le p<80$ and
-      $m\le15$, and Corollary~\ref{cor:prime} for $m\le29$, $p<60$. In the case $p\le m$ the bound is attained.
+      $m\le15$, and Corollary~\ref{cor:prime} for $m\le29$, $p<60$. In the case $p\le m$ the bound is attained for some pairs $(p,m)$ but not for all; for example $\vp{C_5\Sm{5}{2}}=5$ exceeds it at $(p,m)=(3,5)$.
 \end{enumerate}
 \end{remark}
 
@@ -1308,7 +1333,7 @@ part~(a) gives $n^3(2n+1)^3\mid\Ce{m}\Sm{m}{2n}$, and part~(c) gives $2n^2(2n+1)
 prime in $\Ce{m}$ or $\Co{m}$ is at most $m$, $\Ce{m}$ and $\Co{m}$ divide $C_m$. So Conjecture~\ref{conj:uniform}
 implies Bala's conjectures~2 and~3, with the extra factor $2n+1$ in conjecture~2 and smaller constants.
 
-Theorem~A proves Conjecture~\ref{conj:uniform}(a),(b) for $4\le m\le11$, and part~(c) for $m=5,7,9,11$. The constants
+Theorem~A proves the divisibilities asserted in Conjecture~\ref{conj:uniform}(a),(b) for $4\le m\le11$, and the even-$M$ divisibility asserted in part~(c) for $m=5,7,9,11$; the statements that these powers of $2$ are the least possible are numerical. The constants
 match exactly: $24=8\cdot3$ ($\Ce4=3$), $120=8\cdot15$ ($\Co5=15$), and so on up to $1320=8\cdot165$ ($\Co{11}=165$).
 The obstructing odd primes are the von Staudt--Clausen primes of $B_{m-2}$, resp.\ $B_{m-1}$ and $B_{m-3}$.
 Theorems~\ref{thm:P1} and~\ref{thm:P2} prove this mechanism for $M=p-1$ and $M=p$. Heuristically, for $p\mid M$ the
@@ -1380,7 +1405,7 @@ Graduate Texts in Mathematics \textbf{84}, Springer, 1990.
 \bibitem{Lucas}
 \'E.~Lucas,
 \emph{Th\'eorie des fonctions num\'eriques simplement p\'eriodiques},
-Amer. J. Math. \textbf{1} (1878).
+Amer. J. Math. \textbf{1} (1878), 184--240, 289--321.
 
 \bibitem{MalikStraub}
 A.~Malik and A.~Straub,
@@ -1415,7 +1440,7 @@ A K Peters, Wellesley, MA, 1996.
 \bibitem{Straub}
 A.~Straub,
 \emph{Multivariate Ap\'ery numbers and supercongruences of rational functions},
-arXiv:1401.0854 [math.NT] (2014).
+Algebra Number Theory \textbf{8} (2014), no.~8, 1985--2008; arXiv:1401.0854.
 
 \bibitem{Wolstenholme}
 J.~Wolstenholme,

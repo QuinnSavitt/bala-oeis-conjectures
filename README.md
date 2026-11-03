@@ -7,7 +7,7 @@ for divisibility conjectures stated by Peter Bala on the following OEIS entries.
 
 | OEIS entry | Conjecture | What is proved here | How it is checked |
 |---|---|---|---|
-| [A374606](https://oeis.org/A374606) | $p^3 \mid b(n)$ for primes $p\ge5$, $\frac{2p+(p/3)}{3}\le n\le p-1$, where $b(n)=\sum_k\binom nk^2\binom{n+k}k\binom{3n+2k+1}n$ | The full conjecture (Theorem 2 of `papers/a374606`) | Written proof. The carry-count step and the transformed identity for $n\le6$ are in Lean. The one classical input not formalized is Whipple's ${}_4F_3$ transformation. |
+| [A374606](https://oeis.org/A374606) | $p^3 \mid b(n)$ for all primes $p$, $\frac{2p+(p/3)}{3}\le n\le p-1$, where $b(n)=\sum_k\binom nk^2\binom{n+k}k\binom{3n+2k+1}n$ | The full conjecture, all primes (Theorem 2 of `papers/a374606`; $p=2,3$ by direct check) | Written proof. The carry-count step and the transformed identity for $n\le6$ are in Lean. The one classical input not formalized is Whipple's ${}_4F_3$ transformation. |
 | [A374605](https://oeis.org/A374605) (companion) | $p^3 \mid a(n)$ for $\lceil\frac{2p+1}3\rceil\le n\le p-1$ | The full conjecture, plus $v_p(a(p-1))=3$ (Theorem 1 of `papers/a374606`) | Same method and the same Lean coverage. A Lean proof of this conjecture was obtained independently in the OEIS Open benchmark (see below). |
 | [A357560](https://oeis.org/A357560), [A357561](https://oeis.org/A357561) | $p^4 \mid S_{-m}(p-1)$ for odd $m$, $p>m+4$; $p^3 \mid S_{-m}(p-1)$ for even $m$, $p>m+3$; and the two FORMULA conjectures | All of them, with the exact residue $\frac{2m+5}{m+3}p^3B_{p-3-m} \bmod p^4$ for even $m$ (`papers/a357560`) | Written proof. Numerical certificate in `scripts/a357560_certify.py`. |
 | [A357559](https://oeis.org/A357559) | Conjectures 1–4 on the moments $S_m(n)=\sum_k(-1)^{n+k}k^m\binom nk\binom{n+k}k^2$ | Conjectures 1 and 4 in full. Conjecture 2 for $m=4,6,8,10$ and conjecture 3 for $m=5,7,9,11$, in sharper forms (`papers/a357559`). **Conjectures 2–3 for general $m$ remain open.** | $m\le 8$: complete Lean proofs. $m=9,10,11$: a computer-certified finite case analysis (`scripts/a357559_valuation_prover.py`, certificates in `certificates/`). |
@@ -62,6 +62,36 @@ python scripts/a374605_proof_check.py 100 300       # identities (A),(B) for n <
 python scripts/a357560_certify.py                   # Theorem N residues for p < 120, m <= 10
 python scripts/a357559_valuation_prover.py 9 --cert --check
 ```
+
+### Independent re-check of the A357559 certificates (m = 6..11)
+
+`scripts/independent/` contains a second implementation, written separately from the prover:
+- `check_cert.py` checks the Gosper certificates symbolically.
+- `chain_indep.py` re-derives the chain-identity cofactors by a different method and compares them with the prover's.
+- `verify_cert.py` re-proves every residue-class bound in a certificate file with its own code.
+
+To re-run every prover case, compare it with `certificates/`, and run all independent checks:
+
+```
+bash scripts/independent/run_all_checks.sh python
+```
+
+## Independent review
+
+Before release, each paper was checked by separate AI reviewer agents, independent of the ones that drafted it, whose
+task was to break it. They re-derived the proofs and tested every identity, congruence and valuation claim with their
+own code:
+- A374605/6: all primes p < 400, about 10^6 terms.
+- A357560/1: all m <= 20 and primes p < 500.
+- A357559: every hand proof for m <= 5, the reflection and prime-case theorems, and Theorem A numerically for
+  M <= 400 (m <= 5) and M <= 1500 (m = 6..11).
+
+They also audited the valuation prover's soundness argument. No error was found in any theorem or proof. They did
+find one false side remark (about when a prime-case bound is attained) and several gaps and wording issues, all
+since fixed:
+- A374606 now covers p = 2, 3.
+- Whipple's specialisation is justified.
+- The independent certificate checker was added.
 
 ## Prior and related work
 

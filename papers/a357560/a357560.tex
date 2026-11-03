@@ -77,9 +77,13 @@ since every index $k$ satisfies $1\le k\le p-1$; in particular
 $S_{-m}(p-1)\in\Q\cap\Z_p$.
 
 \subsection{Bala's conjectures}
-In the OEIS entries the sum \eqref{eq:Sdef} is written $S_m(n)$ (with the weight
-$1/k^m$); in the quotations below Bala's $S_m$ is therefore our $S_{-m}$, and
-$a(n)$ is the numerator of $S_{-1}(n)$ in A357560 and of $S_{-3}(n)$ in A357561.
+In the OEIS entries Bala defines $S_m(n)$ to be the \emph{numerator} of the sum
+\eqref{eq:Sdef} (with the weight $1/k^m$); in the quotations below Bala's $S_m$
+is therefore the numerator of our $S_{-m}$, and $a(n)$ is the numerator of
+$S_{-1}(n)$ in A357560 and of $S_{-3}(n)$ in A357561. Since the denominator of
+$S_{-m}(p-1)$ is prime to $p$ (see above), the numerator of $S_{-m}(p-1)$ in
+lowest terms and $S_{-m}(p-1)$ itself have the same $p$-adic valuation, so every
+divisibility below may be read either way.
 
 \begin{conjecture}[Bala~\cite{OEIS-A357560,OEIS-A357561}]\label{conj:bala}
 \leavevmode
@@ -284,9 +288,13 @@ $p-1-b\ge2$.
 \end{proof}
 
 \begin{remark}
-Lemma~\ref{lem:inverse}\ref{lem:inverse:c} agrees with Zhao's evaluation of the
-multiple harmonic sum $H(1,b;p-1)\equiv(-1)^bB_{p-1-b}\pmod p$
-\cite{Zhao2008}, since $B_{p-1-b}=0$ for odd $b\le p-4$.
+Lemma~\ref{lem:inverse}\ref{lem:inverse:c} agrees with Zhao's evaluation
+\cite[Theorem~3.1]{Zhao2008} of the multiple harmonic sum
+$H(1,b;p-1)=\sum_{1\le i<k\le p-1}\frac{1}{i\,k^{b}}=\Sigma'_{-b}$, namely
+$H(1,b;p-1)\equiv(-1)^bB_{p-1-b}\pmod p$, since $B_{p-1-b}=0$ for odd
+$b\le p-4$. (Zhao's convention is $H(s_1,\dots,s_l;n)=\sum_{1\le k_1<\dots<k_l\le
+n}k_1^{-s_1}\cdots k_l^{-s_l}$; with the opposite ordering of the indices the sign
+changes for even $b$.)
 \end{remark}
 
 %======================================================================
@@ -374,9 +382,11 @@ divisible by $p^3$, because $(2m+5)/(m+3)$ and $B_{p-3-m}$ are $p$-integral (see
 the remark after Theorem~\ref{thm:main}). Hence
 $S_{-m}(p-1)\equiv0\pmod{p^3}$.
 
-For \ref{C3} and \ref{C4} note that the denominator of $S_{-m}(p-1)$ is prime
-to $p$, so the numerator $a(p-1)$ of $S_{-m}(p-1)$ in lowest terms satisfies
-$p^4\mid a(p-1)$ if and only if $S_{-m}(p-1)\equiv0\pmod{p^4}$.
+In \ref{C1}--\ref{C4} the statements concern numerators; as noted in
+Section~\ref{sec:intro}, the denominator of $S_{-m}(p-1)$ is prime to $p$, so the
+numerator of $S_{-m}(p-1)$ in lowest terms is divisible by $p^r$ if and only if
+$S_{-m}(p-1)\equiv0\pmod{p^r}$. In particular this applies to $a(p-1)$ in
+\ref{C3} and \ref{C4}.
 
 \ref{C3} Here $m=1$, and the condition $p>m+4=5$ is equivalent to $p\ge7$; apply
 Theorem~\ref{thm:main}\ref{thm:main:odd}.
@@ -384,8 +394,10 @@ Theorem~\ref{thm:main}\ref{thm:main:odd}.
 \ref{C4} Here $m=3$, and the condition $p>m+4=7$ is equivalent to $p\ge11$;
 apply Theorem~\ref{thm:main}\ref{thm:main:odd}. The remaining prime $p=5$ lies
 outside the range $p>m+4$ of Theorem~\ref{thm:main} and is a single finite
-computation: $v_5\bigl(S_{-3}(4)\bigr)=6\ge4$. This case is checked by the script
-described in Remark~\ref{rem:numerics}.
+computation: $S_{-3}(4)=-15625/432=-5^6/432$, so $v_5\bigl(S_{-3}(4)\bigr)=6\ge4$.
+
+The excluded boundary primes are genuine exceptions: $v_5(S_{-1}(4))=3$,
+$v_7(S_{-3}(6))=3$ and $v_{11}(S_{-7}(10))=3$.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\textup{\ref{cor:exceptional}}]

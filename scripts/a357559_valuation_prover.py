@@ -44,7 +44,7 @@ for j in range(1, m+1):
     ca, cb = cs.get((1, 0), 0), cs.get((0, 1), 0)
     f = (M+1)**2 if j == 1 else (M+1)**2*sp.prod([M+i for i in range(2, j+1)])
     al, be = sp.cancel(ca/f), sp.cancel(cb/f)
-    assert al.is_polynomial(M) and be.is_polynomial(M), f"j={j}: cofactor not polynomial"
+    assert al.is_polynomial(M) and be.is_polynomial(M) and all(c.is_integer for c in sp.Poly(al, M).coeffs() + sp.Poly(be, M).coeffs()), f"j={j}: cofactor not in Z[M]"
     coef[j] = (sp.expand(al), sp.expand(be))
 
 
@@ -55,7 +55,7 @@ def S(mm, n): return sum((-1)**(n+jj)*jj**mm*comb(n, jj)*comb(n+jj, jj)**2 for j
 N = 200; As = [A(n) for n in range(N+m+3)]
 ev = lambda e, n: int(e.subs(M, n))
 X = {j: (lambda n, j=j: ev(coef[j][0], n)*As[n+j] + ev(coef[j][1], n)*As[n+j-1]) for j in range(0, m+1)}
-ok_rel = all(ev(D, n)*S(m, n) == n**a_*(n+1)**b0*X[0](n) for n in range(1, 60))
+ok_rel = all(ev(D, n)*S(m, n) == n**a_*(n+1)**b0*X[0](n) for n in range(1, N))   # numeric only; the symbolic proof is the Gosper certificate (scripts/independent/check_cert.py)
 ok_I1 = all(n*n*X[0](n) == (n+1)**2*X[1](n) for n in range(1, N))
 ok_Ij = all(n*n*math.prod(n+i for i in range(2, j))*X[0](n) == (n+j)*X[j](n) for j in range(2, m+1) for n in range(1, N))
 print(f"m={m}: D S_m = M^{a_} (M+1)^{b0} B; chain identities (I1)-(I{m}) with polynomial cofactors: derived symbolically from the recurrence;"
@@ -75,7 +75,7 @@ print(f"target: T | {c} B  (T = 5 (M+1)^2 prod_(j=2..{m}) (M+j)), i.e. M^{a_} (M
 
 def ilist(e):
     p = sp.Poly(e, M); d = p.degree(); cs = [0]*(d+1)
-    for (k,), v in zip(p.monoms(), p.coeffs()): cs[k] = int(v)
+    for (k,), v in zip(p.monoms(), p.coeffs()): assert v.is_integer, "non-integer coefficient"; cs[k] = int(v)
     return cs
 
 
