@@ -109,7 +109,4 @@ since fixed:
 
 ## AI assistance
 
-This work was done with substantial help from an AI system (Anthropic's Claude). It helped search for
-proofs and run experiments, wrote the Lean and Python code, and drafted the LaTeX. The author has checked
-all the mathematics and takes full responsibility for its correctness. No AI system is an author of this
-work.
+This work was done with  help from an AI system (Anthropic's Claude). It helped run experiments, wrote the Lean and Python code, and drafted the LaTeX. The author has checked all the mathematics and takes full responsibility for its correctness. No AI system is an author of this work.
