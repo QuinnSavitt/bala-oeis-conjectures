@@ -105,14 +105,12 @@ They also audited the valuation prover's soundness argument.
 ## How this work was done
 
 The author chose the problems, directed the work, and reviewed and verified the results. An AI system (Anthropic's
-Claude) served as a research assistant. It explored and developed the proof strategies, ran the computer experiments, drafted the
-write-ups, and wrote much of the Lean and Python code; the author wrote the rest.
+Claude) served as a research assistant. It explored and developed the proof strategies, ran the computer
+experiments, drafted the write-ups, and wrote much of the Lean and Python code; the author wrote the rest.
 
-Nothing here rests on the AI's word. Each result was checked independently of the process that produced it:
-- by the Lean proof checker, where formalized;
-- by a second, separately written certificate checker (`scripts/independent/`);
-- by adversarial review (see above);
-- by the author.
+Every result was therefore checked independently of the process that produced it: the formalized cases by Lean, the
+computer-certified cases by the separately written programs in `scripts/independent/`, and all of it through the
+review described above.
 
 The author takes full responsibility for the correctness of everything in this repository. No AI system is an author
 of this work.
