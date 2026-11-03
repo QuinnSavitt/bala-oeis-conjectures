@@ -15,9 +15,9 @@ for divisibility conjectures stated by Peter Bala on the following OEIS entries.
 ## Layout
 
 ```
-papers/a374606/a374606.tex   A374605 and A374606 (Whipple transformation + carry count)
-papers/a357560/a357560.tex   A357560 and A357561 (negative moments of the Apéry numbers)
-papers/a357559/a357559.tex   A357559 (moments of the Apéry numbers)
+papers/a374606/a374606.{tex,pdf}   A374605 and A374606 (Whipple transformation + carry count)
+papers/a357560/a357560.{tex,pdf}   A357560 and A357561 (negative moments of the Apéry numbers)
+papers/a357559/a357559.{tex,pdf}   A357559 (moments of the Apéry numbers)
 lean/                        Lean 4 + Mathlib project (library NTLab)
 lean/Axioms.lean             prints the axioms used by every headline theorem
 scripts/                     Python verification scripts (run from the repository root)
