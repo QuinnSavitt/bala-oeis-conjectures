@@ -87,6 +87,7 @@ own code:
   M <= 400 (m <= 5) and M <= 1500 (m = 6..11).
 
 They also audited the valuation prover's soundness argument.
+
 ## Prior and related work
 
 - **A374605.** A Lean proof of Bala's conjecture was obtained independently in the OEIS Open benchmark
@@ -101,9 +102,20 @@ They also audited the valuation prover's soundness argument.
   The method is not new; the contribution is that it settles the A357560/A357561 conjectures.
 - **A357512 and A357510** (same circle of conjectures, not part of this repository) were proved earlier by others.
 
-## AI assistance
+## How this work was done
 
-This work was done with help from an AI system (Anthropic's Claude). It helped run experiments, wrote parts of the Lean and Python code, and drafted the LaTeX. The author has checked all the mathematics and takes full responsibility for its correctness. No AI system is an author of this work.
+The author chose the problems, directed the work, and reviewed and verified the results. An AI system (Anthropic's
+Claude) served as a research assistant. It explored and developed the proof strategies, ran the computer experiments, drafted the
+write-ups, and wrote much of the Lean and Python code; the author wrote the rest.
+
+Nothing here rests on the AI's word. Each result was checked independently of the process that produced it:
+- by the Lean proof checker, where formalized;
+- by a second, separately written certificate checker (`scripts/independent/`);
+- by adversarial review (see above);
+- by the author.
+
+The author takes full responsibility for the correctness of everything in this repository. No AI system is an author
+of this work.
 
 ## License
 
