@@ -1,0 +1,332 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\vp}{v_p}
+\newcommand{\Zp}{\mathbb{Z}_{(p)}}
+\newcommand{\leg}[2]{\left(\frac{#1}{#2}\right)}
+\newcommand{\hyp}[5]{{}_{#1}F_{#2}\!\left(\genfrac{}{}{0pt}{}{#3}{#4};#5\right)}
+\newcommand{\ind}[1]{[\,#1\,]}
+
+\title[Bala's $p^3$ conjectures for A374605 and A374606]{A Whipple transformation proof of Bala's $p^3$ divisibility conjectures for OEIS A374605 and A374606}
+\author{Quinn Savitt}
+\email{quinnsavitt@gmail.com}
+\date{November 2026}
+
+\begin{abstract}
+Let $a(n)=\sum_{k}\binom{n}{k}^2\binom{n+k}{k}\binom{3n+2k}{n}$ and
+$b(n)=\sum_{k}\binom{n}{k}^2\binom{n+k}{k}\binom{3n+2k+1}{n}$ (OEIS A374605 and A374606).
+P.~Bala conjectured that for every prime $p\ge 5$, $p^3$ divides $a(n)$ whenever
+$\lceil (2p+1)/3\rceil\le n\le p-1$, and $p^3$ divides $b(n)$ whenever
+$(2p+(\frac{p}{3}))/3\le n\le p-1$. We prove both conjectures. Each sum is a
+balanced terminating ${}_4F_3(1)$, and a single application of Whipple's transformation
+rewrites it as a sum in which every term is divisible by $p^3$; the divisibility then
+follows from a Kummer carry count. We also show $\vp(a(p-1))=3$ exactly. The carry
+count has been formalized in Lean~4.
+\end{abstract}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+
+For $n\ge 0$ put
+\begin{equation*}
+a(n)=\sum_{k=0}^{n}\binom{n}{k}^2\binom{n+k}{k}\binom{3n+2k}{n},
+\qquad
+b(n)=\sum_{k=0}^{n}\binom{n}{k}^2\binom{n+k}{k}\binom{3n+2k+1}{n}.
+\end{equation*}
+These are sequences A374605 ($1, 13, 621, 40864, 3116125,\dots$) and A374606
+($1, 16, 783, 52000, 3984625,\dots$) of the OEIS~\cite{oeis605,oeis606}, contributed by
+Peter Bala in July 2024. Bala's motivation is the classical identity
+$\sum_k\binom nk^2\binom{n+k}k\binom{2n+k}n=\binom{2n}n^3$, which makes the analogous
+statement for $\binom{2n}{n}^3$ (divisibility by $p^3$ for $\frac{p+1}{2}\le n\le p-1$)
+obvious. On the OEIS pages he conjectures the following.
+
+\begin{theorem}[Bala's conjecture for A374605]\label{thm:A}
+Let $p\ge 5$ be prime. Then $p^3\mid a(n)$ for every integer $n$ with
+$\left\lceil\frac{2p+1}{3}\right\rceil\le n\le p-1$. Moreover $\vp\bigl(a(p-1)\bigr)=3$.
+\end{theorem}
+
+\begin{theorem}[Bala's conjecture for A374606]\label{thm:B}
+Let $p\ge 5$ be prime and let $\leg p3$ be the Legendre symbol. Then $p^3\mid b(n)$ for every
+integer $n$ with $\frac{2p+\leg p3}{3}\le n\le p-1$.
+\end{theorem}
+
+Both statements are proved here. The proof uses one classical ingredient, Whipple's
+transformation of a balanced terminating ${}_4F_3$ series (Section~\ref{sec:whipple}),
+and otherwise only Legendre's formula for $\vp(m!)$.
+
+\subsection*{Related work}
+Whipple's transformation and related hypergeometric identities are a standard tool for
+supercongruences; see for instance Long~\cite{long}. Those
+applications concern congruences of a different kind (of the shape $a(p)\equiv c\pmod{p^r}$),
+not divisibility on an interval of $n$ below $p$.
+A formal proof of the A374605 conjecture in Lean was also obtained independently in the course of the \emph{OEIS Open} benchmark~\cite{oeisopen}; the proofs
+are published in the repository \texttt{epoch-research/LeanOpenProblems-results}.
+We are not aware of any previous proof of the A374606 conjecture.
+
+\subsection*{Notation}
+$(x)_k=x(x+1)\cdots(x+k-1)$ is the rising factorial, $\vp$ the $p$-adic valuation on
+$\mathbb{Q}$, and $\Zp$ the ring of rationals with denominator prime to $p$. For a statement
+$P$ we write $\ind P=1$ if $P$ holds and $\ind P=0$ otherwise. Throughout we write
+\[
+n=p-s .
+\]
+The range of Theorem~\ref{thm:A} is $1\le s$, $3s\le p-1$. For Theorem~\ref{thm:B}, the
+condition $3n\ge 2p+\leg p3$ is $3s\le p-\leg p3$, i.e.\ $3s\le p-1$ if $p\equiv1\pmod3$ and
+$3s\le p+1$ if $p\equiv 2\pmod 3$. Since $3s\in\{p,p+1\}$ is impossible when $p\equiv1\pmod 3$,
+the range of Theorem~\ref{thm:B} is exactly
+\begin{equation}\label{eq:rangeB}
+1\le s,\qquad 3s\le p+1 .
+\end{equation}
+
+\section{The sums as balanced ${}_4F_3$ series}
+
+Since $\binom nk=(-1)^k\frac{(-n)_k}{k!}$ and $\binom{n+k}{k}=\frac{(n+1)_k}{k!}$, we have
+$\binom nk^2\binom{n+k}k=\frac{(-n)_k^2(n+1)_k}{k!^3}$. For the last factor of $a(n)$,
+\[
+\frac{\binom{3n+2k}{n}}{\binom{3n}{n}}=\frac{(3n+2k)!\,(2n)!}{(3n)!\,(2n+2k)!}
+=\frac{(3n+1)_{2k}}{(2n+1)_{2k}}
+=\frac{\left(\frac{3n+1}{2}\right)_k\left(\frac{3n+2}{2}\right)_k}{\left(n+\frac12\right)_k(n+1)_k},
+\]
+by the duplication formula $(x)_{2k}=4^k\left(\frac x2\right)_k\left(\frac{x+1}2\right)_k$.
+The factor $(n+1)_k$ cancels, and
+\begin{equation}\label{eq:aF}
+a(n)=\binom{3n}{n}\,\hyp43{-n,\ -n,\ \frac{3n+1}{2},\ \frac{3n+2}{2}}{1,\ 1,\ n+\frac12}{1}.
+\end{equation}
+In the same way, from $\frac{\binom{3n+2k+1}{n}}{\binom{3n+1}{n}}=\frac{(3n+2)_{2k}}{(2n+2)_{2k}}
+=\frac{\left(\frac{3n+2}{2}\right)_k\left(\frac{3n+3}{2}\right)_k}{(n+1)_k\left(n+\frac32\right)_k}$,
+\begin{equation}\label{eq:bF}
+b(n)=\binom{3n+1}{n}\,\hyp43{-n,\ -n,\ \frac{3n+2}{2},\ \frac{3n+3}{2}}{1,\ 1,\ n+\frac32}{1}.
+\end{equation}
+Both series are \emph{balanced} (Saalsch\"utzian): in \eqref{eq:aF} the numerator parameters sum
+to $n+\frac32$ and the denominator parameters to $n+\frac52$; in \eqref{eq:bF} the sums are
+$n+\frac52$ and $n+\frac72$.
+
+\section{Whipple's transformation}\label{sec:whipple}
+
+\begin{lemma}[Whipple; {\cite[\S7.2, (1)]{bailey}}, {\cite[16.4.14]{dlmf}}]\label{lem:whipple}
+If $n\ge0$ is an integer and $a+b+c-n+1=d+e+f$, then
+\[
+\hyp43{-n,\ a,\ b,\ c}{d,\ e,\ f}{1}
+=\frac{(e-a)_n(f-a)_n}{(e)_n(f)_n}\;
+\hyp43{-n,\ a,\ d-b,\ d-c}{d,\ a-e-n+1,\ a-f-n+1}{1},
+\]
+whenever neither side has a vanishing denominator.
+\end{lemma}
+
+\begin{proposition}\label{prop:AB}
+For every $n\ge0$,
+\begin{align}
+a(n)&=\binom{2n}{n}^2\binom{3n}{n}\sum_{k=0}^{\lfloor (n+1)/2\rfloor}
+\frac{\binom{n}{k}^2\binom{n+k}{k}\binom{n+1}{2k}}{\binom{2n}{k}^2\binom{2n+2k}{2k}},\label{eq:A}\\
+b(n)&=\binom{2n}{n}^2\binom{3n+1}{n}\sum_{k=0}^{\lfloor n/2\rfloor}
+\frac{\binom{n}{k}^2\binom{n}{2k}\binom{n+k+1}{k}}{\binom{2n}{k}^2\binom{2n+2k+2}{2k}}.\label{eq:B}
+\end{align}
+\end{proposition}
+
+\begin{proof}
+For \eqref{eq:A}, apply Lemma~\ref{lem:whipple} to \eqref{eq:aF} with
+$a=-n$, $b=\frac{3n+1}2$, $c=\frac{3n+2}2$, $d=n+\frac12$, $e=f=1$; the balancing condition
+holds since both sides equal $n+\frac52$. Then $e-a=f-a=n+1$, so the prefactor is
+$\frac{(n+1)_n^2}{(1)_n^2}=\binom{2n}{n}^2$; the new numerator parameters are
+$-n,-n,-\frac n2,-\frac{n+1}2$ and the new denominator parameters are $n+\frac12,-2n,-2n$.
+No denominator vanishes: $(1)_n\neq 0$, and $(n+\frac12)_k$ and $(-2n)_k$ are nonzero for
+$0\le k\le n$. Hence
+\[
+a(n)=\binom{2n}{n}^2\binom{3n}{n}\sum_{k=0}^{n}
+\frac{(-n)_k^2\left(-\frac n2\right)_k\left(-\frac{n+1}2\right)_k}{k!\,\left(n+\frac12\right)_k\,(-2n)_k^2}.
+\]
+Now $(-n)_k^2=\bigl(\frac{n!}{(n-k)!}\bigr)^2$;
+$\left(-\frac n2\right)_k\left(-\frac{n+1}2\right)_k=4^{-k}(-n-1)_{2k}=4^{-k}\frac{(n+1)!}{(n+1-2k)!}$
+(which vanishes for $2k>n+1$);
+$\left(n+\frac12\right)_k=\frac{(2n+1)_{2k}}{4^k(n+1)_k}=\frac{(2n+2k)!\,n!}{4^k(2n)!\,(n+k)!}$;
+and $(-2n)_k^2=\bigl(\frac{(2n)!}{(2n-k)!}\bigr)^2$. Substituting, the powers of $4$ cancel and
+the $k$-th term becomes
+\[
+\frac{n!\,(n+1)!\,(n+k)!\,(2n-k)!^2}{(n-k)!^2\,k!\,(n+1-2k)!\,(2n)!\,(2n+2k)!}
+=\frac{\binom{n}{k}^2\binom{n+k}{k}\binom{n+1}{2k}}{\binom{2n}{k}^2\binom{2n+2k}{2k}},
+\]
+which is \eqref{eq:A}.
+
+For \eqref{eq:B}, apply Lemma~\ref{lem:whipple} to \eqref{eq:bF} with $a=-n$,
+$b=\frac{3n+2}{2}$, $c=\frac{3n+3}{2}$, $d=n+\frac32$, $e=f=1$ (both sides of the balancing
+condition equal $n+\frac72$). The prefactor is again $\binom{2n}n^2$, the new numerator
+parameters are $-n,-n,-\frac{n-1}2,-\frac n2$ and the new denominator parameters
+$n+\frac32,-2n,-2n$. Using
+$\left(-\frac n2\right)_k\left(-\frac{n-1}2\right)_k=4^{-k}\frac{n!}{(n-2k)!}$ and
+$\left(n+\frac32\right)_k=\frac{(2n+2k+2)!\,(n+1)!}{4^k(2n+2)!\,(n+k+1)!}$, the same simplification
+gives \eqref{eq:B}.
+\end{proof}
+
+\begin{remark}
+In the original sums the terms have $p$-adic valuation only $1$ or $2$ in the relevant range,
+and the divisibility by $p^3$ comes from cancellation between two blocks of terms. After the
+transformation, there is no cancellation: every term is divisible by $p^3$. Identities
+\eqref{eq:A} and \eqref{eq:B} were also checked in exact rational arithmetic for $0\le n\le 100$.
+\end{remark}
+
+\section{Carry counting}
+
+By Legendre's formula, $\vp(m!)=\lfloor m/p\rfloor$ for $0\le m<p^2$, hence
+\begin{equation}\label{eq:K}
+\vp\binom{m}{j}=\left\lfloor\frac mp\right\rfloor-\left\lfloor\frac jp\right\rfloor
+-\left\lfloor\frac{m-j}p\right\rfloor\qquad(0\le j\le m<p^2).
+\end{equation}
+Every binomial coefficient below has top entry at most $3p<p^2$ (as $p\ge5$), so
+\eqref{eq:K} applies throughout. We keep $n=p-s$ with $s\ge1$ and $3s\le p+1$; in particular
+$2s<p$.
+
+\begin{lemma}[Prefactors]\label{lem:pref}
+$\vp\binom{2n}{n}=1$. If $3s\le p-1$ then $\vp\binom{3n}{n}=1$. If $3s\le p+1$ then
+$\vp\binom{3n+1}{n}=1$.
+\end{lemma}
+
+\begin{proof}
+Since $n<p\le 2n<2p$, \eqref{eq:K} gives $\vp\binom{2n}n=1-0-0=1$. If $3s\le p-1$ then
+$2p+1\le 3n<3p$ and $p\le 2n<2p$, so $\vp\binom{3n}n=2-0-1=1$. If $3s\le p+1$ then
+$2p\le 3n+1<3p$ and $p\le 2n+1<2p$, so $\vp\binom{3n+1}n=2-0-1=1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+Assume $3s\le p-1$ and let $0\le k\le\frac{n+1}2$. Then $2k\le p-s+1\le p$, and since $p$ is
+odd, $2k\le p-1$. We compute the valuation of each factor of the $k$-th term of \eqref{eq:A}.
+\begin{itemize}[leftmargin=2em]
+\item $\binom nk$ and $\binom{n+1}{2k}$: the top entries are at most $p$, so
+$\vp\binom nk=0$, and $\vp\binom{n+1}{2k}\ge 0$ (it equals $1$ exactly when $s=1$ and $0<2k<p$).
+\item $\binom{n+k}{k}$: since $n+k<2p$ and $n,k<p$, $\vp=\left\lfloor\frac{n+k}p\right\rfloor=\ind{k\ge s}$.
+\item $\binom{2n}{k}$: $\vp=1-0-\left\lfloor\frac{2n-k}{p}\right\rfloor=\ind{k>p-2s}$. But
+$k\le\frac{p-s+1}2\le p-2s$ because $3s+1\le p$. Hence $\vp\binom{2n}k=0$.
+\item $\binom{2n+2k}{2k}$: $2n+2k=2p+(2k-2s)$ with $2k-2s\le p-3s+1<p$, so
+$\left\lfloor\frac{2n+2k}p\right\rfloor=1+\ind{k\ge s}$, while
+$\left\lfloor\frac{2k}{p}\right\rfloor=0$ and $\left\lfloor\frac{2n}{p}\right\rfloor=1$.
+Hence $\vp\binom{2n+2k}{2k}=\ind{k\ge s}$.
+\end{itemize}
+With Lemma~\ref{lem:pref}, the $k$-th term $t_k$ of \eqref{eq:A}, prefactor included, satisfies
+\[
+\vp(t_k)=2+1+\ind{k\ge s}+\vp\binom{n+1}{2k}-0-\ind{k\ge s}=3+\vp\binom{n+1}{2k}\ \ge 3 .
+\]
+So every term lies in $p^3\Zp$, hence so does their sum $a(n)$; since $a(n)\in\mathbb{Z}$,
+$p^3\mid a(n)$.
+
+For $n=p-1$ (that is, $s=1$, which is in the range because $p\ge5$): the term $t_0=\binom{2n}n^2\binom{3n}n$
+has valuation exactly $3$, and for $k\ge1$ we have $0<2k<p$, so $\vp(t_k)=3+\vp\binom{p}{2k}=4$.
+Therefore $a(p-1)\equiv t_0\not\equiv 0\pmod{p^4}$ and $\vp(a(p-1))=3$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+Assume \eqref{eq:rangeB} and let $0\le k\le\frac n2$. For the $k$-th term of \eqref{eq:B}:
+\begin{itemize}[leftmargin=2em]
+\item $\binom nk$, $\binom n{2k}$: top entry $n<p$, so the valuation is $0$.
+\item $\binom{n+k+1}{k}$: since $n+k+1<2p$, $\vp=\left\lfloor\frac{n+k+1}{p}\right\rfloor
+-\left\lfloor\frac{n+1}{p}\right\rfloor=\ind{k\ge s-1}-\ind{s=1}$.
+\item $\binom{2n+2k+2}{2k}$: $2n+2k+2=2p+(2k+2-2s)$ with $2k+2-2s\le p-3s+2<p$, so
+$\left\lfloor\frac{2n+2k+2}{p}\right\rfloor=1+\ind{k\ge s-1}$; also
+$\left\lfloor\frac{2k}{p}\right\rfloor=0$ and $\left\lfloor\frac{2n+2}{p}\right\rfloor=1+\ind{s=1}$.
+Hence $\vp=\ind{k\ge s-1}-\ind{s=1}$, the same as the previous factor, and the two cancel.
+\item $\binom{2n}{k}$: as before $\vp=\ind{k>p-2s}$. Here $k\le\frac{p-s}{2}$, and
+$\frac{p-s}2\le p-2s$ if and only if $3s\le p$. In the remaining case $3s=p+1$ (possible only when
+$p\equiv2\pmod 3$) we have $p-2s=s-1$ and $\frac{p-s}{2}=s-\frac12$, so again $k\le p-2s$.
+Hence $\vp\binom{2n}{k}=0$ throughout.
+\end{itemize}
+With Lemma~\ref{lem:pref}, every term of \eqref{eq:B}, prefactor included, has valuation exactly
+$2+1=3$. Hence $p^3\mid b(n)$.
+\end{proof}
+
+\begin{remark}[Sharpness]
+The ranges are sharp in the sense that the prefactor loses its factor $p$ just below them:
+for $3s=p+2$ the coefficient $\binom{3n+1}{n}$ is prime to $p$. Numerically, $\vp(b(n))=0$ for $n$
+just below Bala's range for every prime $5\le p<150$, and likewise $\vp(a(n))=0$ just below the range
+of Theorem~\ref{thm:A} for almost all $p<50$.
+\end{remark}
+
+\section{Verification}
+
+\subsection*{Numerical checks}
+The script \texttt{scripts/a374605\_proof\_check.py} in the accompanying repository verifies
+\eqref{eq:A} and \eqref{eq:B} exactly for $0\le n\le 100$, and verifies the termwise valuation
+formulas above for every prime $5\le p<300$ and every $s$ in range ($446{,}755$ terms in total, with
+no failures). The script \texttt{scripts/a374605\_whipple.py} recovers \eqref{eq:A} independently by
+an exhaustive search over the Whipple orbit of \eqref{eq:aF}, and
+\texttt{scripts/a374606\_whipple.py} does the same for \eqref{eq:B}.
+
+\subsection*{Formal verification}
+The carry-counting part of both proofs is formalized in Lean~4 with Mathlib~\cite{mathlib}
+(directory \texttt{lean/} of the repository):
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean theorem\\
+\midrule
+every term of \eqref{eq:A} has $\vp\ge 3$ (over $\mathbb N$ and over $\mathbb Q$) &
+\texttt{NTLab.Bala374605.term\_val}, \texttt{term\_padicValRat}\\
+identity \eqref{eq:A} for $n\le 6$ & \texttt{NTLab.Bala374605.a\_eq\_rhs\_small}\\
+every term of \eqref{eq:B} has $\vp\ge 3$ (over $\mathbb N$ and over $\mathbb Q$) &
+\texttt{NTLab.Bala374606.term\_valB}, \texttt{term\_padicValRatB}\\
+identity \eqref{eq:B} for $n\le 6$ & \texttt{NTLab.Bala374606.b\_eq\_rhsB\_small}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The hypotheses of the Lean statements are those used above: $p\ge5$ prime, $s\ge1$,
+$3s+1\le p$ and $2k\le p-s+1$ for \eqref{eq:A}; $3s\le p+1$ and $2k\le p-s$ for \eqref{eq:B}.
+The definitions of $a$ and $b$ in Lean are the OEIS definitions, checked against the listed
+terms. Whipple's transformation itself (Lemma~\ref{lem:whipple}) is not formalized, since Mathlib
+does not yet contain the theory of hypergeometric transformations; the general identities
+\eqref{eq:A} and \eqref{eq:B} are therefore the one part of the argument that rests on the classical
+literature rather than on the formal proof.
+
+\section{A remark on the general family}
+
+Bala also observes that
+$S_m(n)=\sum_k\binom nk^2\binom{n+k}k\binom{(m+1)n+mk}{n}$ appears to be divisible by $p^3$ whenever
+$(m+1)n>mp$ and $n<p$; the cases $m=1,2$ are the identity for $\binom{2n}{n}^3$ and
+Theorem~\ref{thm:A}. For $m=1$ the same Whipple step reproduces that identity directly. For $m\ge3$,
+$S_m(n)/\binom{(m+1)n}{n}$ is a balanced ${}_{m+2}F_{m+1}(1)$, to which Lemma~\ref{lem:whipple} does
+not apply, and the question remains open. We checked numerically that the threshold $(m+1)n>mp$ is
+correct for $m=3$ and all primes $p<40$.
+
+\begin{thebibliography}{9}
+
+\bibitem{bailey}
+W.~N. Bailey, \emph{Generalized Hypergeometric Series}, Cambridge Tracts in Mathematics and
+Mathematical Physics, no.~32, Cambridge University Press, 1935.
+
+\bibitem{dlmf}
+\emph{NIST Digital Library of Mathematical Functions}, \url{https://dlmf.nist.gov/16.4.E14},
+equation 16.4.14.
+
+\bibitem{long}
+L.~Long, \emph{Hypergeometric evaluation identities and supercongruences}, Pacific J. Math.
+\textbf{249} (2011), no.~2, 405--418; arXiv:0912.0197.
+
+\bibitem{mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the 9th ACM SIGPLAN
+International Conference on Certified Programs and Proofs (CPP 2020), 367--381.
+
+\bibitem{oeisopen}
+T.~Adamczewski, \emph{OEIS Open: How many conjectures can language models turn into theorems?},
+arXiv:2608.11941, 2026.
+
+\bibitem{oeis605}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, sequence A374605,
+\url{https://oeis.org/A374605}.
+
+\bibitem{oeis606}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences}, sequence A374606,
+\url{https://oeis.org/A374606}.
+
+\end{thebibliography}
+
+\end{document}

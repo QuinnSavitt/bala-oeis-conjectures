@@ -1,0 +1,9 @@
+m=3: degree 5
+  D = 5*(M + 2)*(M + 3)
+  P = 3*M**2*(M + 1)*(7*M**2 + 5*M + 1)
+  Q = M**2*(M + 1)*(2*M**2 + 1)
+  exact for M<150: True
+  stage 1 time 0.2s
+  certificate Pc(M,k) = 19*M**4 + 25*M**3*k + 9*M**3 + 15*M**2*k**2 + 10*M**2*k - 8*M**2 + 5*M*k**3 + 15*M*k**2 - 25*M*k + 7*M + 10*k**3 - 15*k**2 + 5*k
+  verified: True
+  time 0.4s

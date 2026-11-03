@@ -1,0 +1,1427 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+% ---------------------------------------------------------------------------
+% Macros
+% ---------------------------------------------------------------------------
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Zp}{\mathbb{Z}_{p}}
+\newcommand{\Sm}[2]{S_{#1}(#2)}          % Bala's moments S_m(M)
+\newcommand{\Tm}[2]{T_{#1}(#2)}          % companion moments T_m(N)
+\newcommand{\Ap}[1]{A_{#1}}              % Apery numbers A_n (A005258)
+\newcommand{\vp}[2][p]{v_{#1}\!\left(#2\right)} % p-adic valuation: \vp{x}, \vp[2]{x}
+\newcommand{\Cm}[1]{C_{#1}}              % Bala's constant
+\newcommand{\Ce}[1]{C^{\mathrm{e}}_{#1}} % conjectural constant, even m
+\newcommand{\Co}[1]{C^{\mathrm{o}}_{#1}} % conjectural constant, odd m
+\newcommand{\Pt}{\widetilde{P}}
+\newcommand{\Qt}{\widetilde{Q}}
+\newcommand{\code}[1]{\texttt{#1}}
+\DeclareMathOperator{\nxt}{nxt}
+\DeclareMathOperator{\prev}{prev}
+\DeclareMathOperator{\lc}{lc}
+\DeclareMathOperator{\num}{num}
+
+% ---------------------------------------------------------------------------
+% Theorem environments
+% ---------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{corollaryB}{Corollary B}
+\newtheorem*{conjectureC}{Conjecture C}
+\newtheorem*{theoremD}{Theorem D}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{observation}[theorem]{Observation}
+
+\numberwithin{equation}{section}
+
+\begin{document}
+
+\title[Divisibility of moments of the Ap\'ery numbers]{Divisibility of moments of the Ap\'ery numbers:\\ on conjectures of Bala (OEIS A357559)}
+
+\author{Quinn Savitt}
+\email{quinnsavitt@gmail.com}
+
+\date{}
+
+\subjclass[2020]{Primary 11B65; Secondary 11A07, 05A10, 33F10, 68V15}
+\keywords{Ap\'ery numbers, congruences, binomial sums, Gosper's algorithm, Lucas congruences, Bernoulli numbers, formal verification}
+
+\begin{abstract}
+Let $\Ap{n}=\sum_{k}(-1)^{n+k}\binom nk\binom{n+k}k^2$ be the Ap\'ery numbers attached to $\zeta(2)$ and
+$\Sm{m}{n}=\sum_k(-1)^{n+k}k^m\binom nk\binom{n+k}k^2$ their moments. In OEIS A357559, P.~Bala conjectured that
+$n^2(2n+1)^2\mid \Sm{2}{2n}$, that $n^2(2n+1)^3\mid 3\Sm{3}{2n}$, and that $C_m\Sm{m}{2n}$ is divisible by
+$n^3(2n+1)^2$ for even $m\ge4$ and by $n^2(2n+1)^4$ for odd $m\ge5$, where $C_m$ is the product of the odd primes
+$\le m$. We prove the first two conjectures, the even-$m$ conjecture for $m=4,6,8,10$, and the odd-$m$ conjecture for
+$m=5,7,9,11$. In each case we prove a sharp statement valid for
+every $M\ge1$, such as $M^3(M+1)^3\mid 24\,\Sm{4}{M}$. The proofs combine a contiguity relation expressing $\Sm{m}{M}$
+through $\Ap{M}$ and $\Ap{M-1}$, certified by Gosper's algorithm, with Ap\'ery's recurrence and Lucas congruences.
+The cases $m\le 8$ are formalised in Lean~4 with Mathlib; the cases $m=9,10,11$ rest on a computer-certified finite
+case analysis. We also prove a reflection formula that explains the structure of these arguments, determine
+$\Sm{m}{p-1}\bmod p^4$ and $\Sm{m}{p}\bmod p^3$ for primes $p$ in terms of Bernoulli numbers, and formulate a uniform
+conjecture whose constants are von Staudt--Clausen denominators.
+\end{abstract}
+
+\maketitle
+
+% ===========================================================================
+\section{Introduction}\label{sec:intro}
+% ===========================================================================
+
+\subsection{The moments}
+For $n\ge0$ let
+\[
+  \Ap{n}=\sum_{k=0}^{n}(-1)^{n+k}\binom nk\binom{n+k}k^2
+\]
+be the Ap\'ery numbers associated with $\zeta(2)$ \cite{Apery,Beukers}; this is OEIS A005258 \cite{OEIS5258},
+$1,3,19,147,1251,\dots$. Following Bala \cite{OEIS3559}, define for $m\ge0$ the moments
+\[
+  \Sm{m}{n}=\sum_{k=0}^{n}(-1)^{n+k}\,k^m\binom nk\binom{n+k}k^2 ,
+\]
+so that $\Sm{0}{n}=\Ap{n}$, $\Sm{1}{n}$ is A357558 and $\Sm{3}{n}$ is A357559. It is known that $\Sm{0}{2n}-1$ is
+divisible by $(2n+1)^3$ when $2n+1$ is a prime greater than $3$; see Straub \cite[Example~3.4]{Straub}.
+
+Let $C_m=\prod_{p\le m,\ p\text{ odd prime}}p$. Thus $C_4=3$, $C_5=C_6=15$, $C_7=C_8=C_9=C_{10}=105$ and
+$C_{11}=1155$. The entry A357559 \cite{OEIS3559} records the following conjectures of Bala (October 2022); the first
+three are stated in the comments of the entry and the fourth in its formula section.
+
+\begin{conjecture}[Bala]\label{conj:bala}
+For all $n\ge1$:
+\begin{enumerate}[label=\textup{(B\arabic*)}]
+  \item\label{B1} $\Sm{2}{2n}$ is divisible by $n^2(2n+1)^2$.
+  \item\label{B2} For even $m\ge4$, $C_m\,\Sm{m}{2n}$ is divisible by $n^3(2n+1)^2$.
+  \item\label{B3} For odd $m\ge5$, $C_m\,\Sm{m}{2n}$ is divisible by $n^2(2n+1)^4$.
+  \item\label{B4} $3\,\Sm{3}{2n}\equiv0\pmod{n^2(2n+1)^3}$.
+\end{enumerate}
+\end{conjecture}
+
+We refer to these as Bala's conjectures 1--4.
+
+\subsection{Main results}
+It turns out that the natural statements concern $\Sm{m}{M}$ for \emph{every} $M\ge1$, not only even $M$; Bala's
+conjectures are recovered by putting $M=2n$.
+
+\begin{theoremA}
+For every integer $M\ge1$ the following divisibilities hold.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $M^2\mid 2\,\Sm{2}{M}$ and $(M+1)^2\mid \Sm{2}{M}$.
+  \item $M^2(M+1)^3\mid 6\,\Sm{3}{M}$.
+  \item For $m\in\{4,6,8,10\}$: $M^3(M+1)^3\mid c_m\,\Sm{m}{M}$ with
+        \[ c_4=24,\qquad c_6=120,\qquad c_8=168,\qquad c_{10}=120. \]
+  \item For $m\in\{5,7,9,11\}$: $M^2(M+1)^4\mid c_m\,\Sm{m}{M}$ with
+        \[ c_5=120,\qquad c_7=840,\qquad c_9=840,\qquad c_{11}=1320; \]
+        moreover, if $M$ is even, $M^2(M+1)^4\mid c'_m\,\Sm{m}{M}$ with
+        \[ c'_5=30,\qquad c'_7=210,\qquad c'_9=210,\qquad c'_{11}=330. \]
+\end{enumerate}
+The constants are best possible: for each of them, no proper divisor has the same property (as small values of $M$
+show). For $m=3,4,5$ the exponents of $M$ and $M+1$ cannot be increased either.
+\end{theoremA}
+
+\begin{corollaryB}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item Bala's conjecture~1 holds; in fact $2n^2(2n+1)^2\mid\Sm{2}{2n}$.
+  \item Bala's conjecture~4 holds; in fact $2n^2(2n+1)^3\mid 3\,\Sm{3}{2n}$.
+  \item Bala's conjecture~2 holds for $m=4,6,8,10$, in the stronger form
+        \[ n^3(2n+1)^3\mid \tfrac{c_m}{8}\,\Sm{m}{2n},\qquad \tfrac{c_m}{8}=3,\ 15,\ 21,\ 15, \]
+        where $c_m/8$ divides $C_m=3,15,105,105$ respectively.
+  \item Bala's conjecture~3 holds for $m=5,7,9,11$, in the stronger form
+        \[ 2n^2(2n+1)^4\mid \tfrac{c'_m}{2}\,\Sm{m}{2n},\qquad \tfrac{c'_m}{2}=15,\ 105,\ 105,\ 165, \]
+        where $c'_m/2$ divides $C_m=15,105,105,1155$ respectively.
+\end{enumerate}
+\end{corollaryB}
+
+\begin{proof}[Proof of Corollary~B from Theorem~A]
+Put $M=2n$. In (i), $4n^2\mid 2\Sm{2}{2n}$ gives $2n^2\mid\Sm{2}{2n}$, and $\gcd(n,2n+1)=1$. In (ii),
+$4n^2(2n+1)^3\mid 6\Sm{3}{2n}$ gives $2n^2(2n+1)^3\mid 3\Sm{3}{2n}$. In (iii), $8n^3(2n+1)^3\mid c_m\Sm{m}{2n}$ and
+$8\mid c_m$. In (iv), $4n^2(2n+1)^4\mid c'_m\Sm{m}{2n}$ and $c'_m$ is twice an odd number.
+\end{proof}
+
+\begin{remark}
+For $m=5$ the hand proof of Section~\ref{sec:m5} gives the even-$M$ constant $60$, which already suffices for Bala's
+statement; the sharp constant $c'_5=30$ is obtained by the valuation method of Section~\ref{sec:valuation} and is
+part of the Lean formalisation (\code{main5\_even}). Bala's $C_m$ contains primes that are not needed: the prime $5$
+for $m=8$, and the prime $7$ for $m=10$. For odd $m$ the all-$M$ constant $c_m$ alone does not give Bala's
+statement; the even-$M$ refinement $c'_m$ is what is used in Corollary~B(d).
+\end{remark}
+
+\subsection{Levels of verification}
+The cases $m=2,3,4,5,6,7,8$ of Theorem~A have complete machine-checked proofs in Lean~4 \cite{Lean4} using
+Mathlib \cite{Mathlib}. The Lean development accompanies the paper in the repository directory \code{lean/}. There
+the moments are defined by
+\[
+  \code{Apery.S m M} = \textstyle\sum_{k\in\mathrm{range}(M+1)} k^m\cdot \code{F M k},\qquad
+  \code{Apery.F M k}=(-1)^{M+k}\binom Mk\binom{M+k}k^2 ,
+\]
+which is literally Bala's $\Sm{m}{M}$ (the values $\Ap{0},\dots,\Ap{4}=1,3,19,147,1251$ and $\Sm{2}{2}=126$ are
+checked by \code{decide}). The final statements are collected in the module \code{Bala357559} (namespace
+\code{Bala357559}); they carry no hypotheses beyond $1\le n$ resp.\ $1\le M$ (and $M$ even for the \code{\_even}
+variants), and \code{\#print axioms} reports only \code{propext}, \code{Classical.choice}, \code{Quot.sound}.
+Table~\ref{tab:lean} lists the theorem names.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}c p{3.3cm} p{3.0cm} p{3.4cm}@{}}
+\toprule
+$m$ & Bala's statement & sharp form (all $M$) & main supporting modules \\
+\midrule
+2 & \code{bala\_conj1} & \code{Msq\_dvd\_two\_S2}, \code{Msucc\_sq\_dvd\_S2} & \code{contig2}, \code{Bala357559Glue} \\
+3 & \code{bala\_conj4} & \code{main3} & \code{contig3}, \code{Bala357559Glue3} \\
+4 & \code{bala\_conj2\_m4}, \code{bala\_conj2\_m4\_sharp} & \code{main4} & \code{contig4}, \code{Bala357559Glue4} \\
+5 & \code{bala\_conj3\_m5} & \code{main5}, \code{main5\_even} & \code{contig5}, \code{Bala357559Val5} \\
+6 & \code{bala\_conj2\_m6}, \code{bala\_conj2\_m6\_sharp} & \code{main6} & \code{contig6}, \code{Bala357559Val6} \\
+7 & \code{bala\_conj3\_m7} & \code{main7}, \code{main7\_even} & \code{contig7}, \code{Bala357559Val7} \\
+8 & \code{bala\_conj2\_m8}, \code{bala\_conj2\_m8\_sharp} & \code{main8} & \code{contig8}, \code{Bala357559Val8} \\
+\bottomrule
+\end{tabular}
+\caption{Lean theorem names (namespace \code{Bala357559}). Shared ingredients: Ap\'ery's recurrence
+\code{apery\_rec}; the Lucas congruence \code{Apery.A\_lucas}; the congruence $2\Ap{n}\equiv\Ap{n-1}\pmod 5$,
+\code{Apery.two\_A\_modEq}; the parity of the Ap\'ery numbers, \code{Apery.A\_odd} and \code{Apery.A\_modEq\_two};
+and the valuation reduction \code{ValGlue.dvd\_of\_val\_le}.}
+\label{tab:lean}
+\end{table}
+
+The cases $m=9,10,11$ are proved by the valuation method of Section~\ref{sec:valuation}. It is a finite case analysis
+over residue classes of $M$ modulo small prime powers. A program produces it together with a certificate (one
+identity and one divisibility fact per residue class), and the certificate is checked independently. The scripts are
+in the repository directory \code{scripts/} and the certificates in \code{certificates/}. For these three values of
+$m$ we do not claim a Lean verification. For $m=5,\dots,8$ the same certificates were translated mechanically into
+Lean (Section~\ref{subsec:leanval}).
+
+\subsection{What remains open}
+Bala's conjectures~2 and~3 for general $m$ remain open. The proofs above treat one $m$ at a time. Each needs three
+inputs: a contiguity relation, a chain of consequences of Ap\'ery's recurrence, and a finite analysis at the small
+primes. Section~\ref{sec:reflection} derives the second input from the first, apart from one base case, for every
+$m$ for which the first is available. The numerical evidence points to a uniform sharp form whose constants are
+von Staudt--Clausen denominators. Let
+\[
+  \Ce{m}=\prod_{\substack{p \text{ odd prime}\\ (p-1)\mid(m-2)}}p,\qquad
+  \Co{m}=\prod_{\substack{p \text{ odd prime}\\ (p-1)\mid(m-1)\ \text{or}\ (p-1)\mid(m-3)}}p .
+\]
+
+\begin{conjectureC}
+For all $M\ge1$: if $m\ge4$ is even then $M^3(M+1)^3\mid 8\,\Ce{m}\,\Sm{m}{M}$, and if $m\ge5$ is odd then
+$M^2(M+1)^4\mid 8\,\Co{m}\,\Sm{m}{M}$. See Conjecture~\ref{conj:uniform} for the $2$-adic refinement, which implies
+Bala's conjectures~2 and~3.
+\end{conjectureC}
+
+All constants $c_m$ in Theorem~A(iii),(iv) are of the form $8\Ce{m}$ resp.\ $8\Co{m}$. Bernoulli numbers enter through the following
+theorem, which settles the prime cases of the pattern for every $m$ (Section~\ref{sec:prime}).
+
+\begin{theoremD}
+Let $p\ge5$ be prime and $B_j$ the Bernoulli numbers.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item For $2\le m\le p$: $\Sm{m}{p-1}\equiv0\pmod{p^4}$ if $m\ge5$ is odd, and
+        $\Sm{m}{p-1}\equiv2p^3B_{m-2}\pmod{p^4}$ if $m\ge4$ is even.
+  \item For $2\le m<p$: $\Sm{m}{p}\equiv2p^2B_{m-1}\pmod{p^3}$ if $m\ge3$ is odd, and
+        $\Sm{m}{p}\equiv0\pmod{p^3}$ if $m\ge4$ is even.
+\end{enumerate}
+Consequently, for every odd prime $p=2n+1$, $p^4\mid C_m\Sm{m}{2n}$ for odd $m\ge5$ and $p^3\mid C_m\Sm{m}{2n}$ for
+even $m\ge4$.
+\end{theoremD}
+
+So the $(2n+1)$-part of Bala's conjectures~2--3 is proved whenever $2n+1$ is prime. In general the $(2n+1)^2$ part
+holds for all $m\ge2$ (Lemma~\ref{lem:termwise}). What remains open in general is the factor $n^3$ (conjecture~2),
+and the factor $n^2$ together with $(2n+1)^4$ for composite $2n+1$ (conjecture~3).
+
+\subsection{Organisation}
+Section~\ref{sec:prelim} collects the facts about $\Ap{n}$ that we use. Section~\ref{sec:contig} explains the
+contiguity relations and their certificates. Sections~\ref{sec:m2}--\ref{sec:m5} give complete proofs for
+$m=2,3,4,5$. Section~\ref{sec:valuation} describes the general valuation method for fixed $m$, argues its
+soundness, and states the results for $6\le m\le11$. Section~\ref{sec:reflection} proves the reflection theorem
+behind the chain identities. Section~\ref{sec:prime} proves Theorem~D. Section~\ref{sec:open} states the uniform
+conjecture and lists open problems.
+
+% ===========================================================================
+\section{Preliminaries}\label{sec:prelim}
+% ===========================================================================
+
+\subsection{Notation}
+Throughout,
+\[
+  F(M,k)=(-1)^{M+k}\binom Mk\binom{M+k}k^2,\qquad \Ap{M}=\sum_{k=0}^{M}F(M,k),\qquad \Sm{m}{M}=\sum_{k=0}^{M}k^mF(M,k).
+\]
+For $0\le k\le M$ the shift ratios are
+\begin{equation}\label{eq:ratios}
+  \nxt(M,k)=\frac{F(M,k+1)}{F(M,k)}=-\frac{(M-k)(M+k+1)^2}{(k+1)^3},\qquad
+  \prev(M,k)=\frac{F(M-1,k)}{F(M,k)}=\frac{M(k-M)}{(M+k)^2},
+\end{equation}
+where at $k=M$ both sides of each identity vanish ($F(M,M+1)=0$ and $F(M-1,M)=0$). For a prime $p$ and a nonzero
+rational $x$, $\vp{x}$ denotes the $p$-adic valuation, with $\vp{0}=\infty$. We repeatedly use
+$\gcd(M+i,M+j)\mid(j-i)$.
+
+\subsection{Ap\'ery's recurrence}
+The Ap\'ery numbers satisfy \cite{Apery}
+\begin{equation}\label{eq:R}
+  (n+1)^2\Ap{n+1}=r(n)\Ap{n}+n^2\Ap{n-1}\qquad(n\ge1),\qquad r(n)=11n^2+11n+3. \tag{R}
+\end{equation}
+It can be certified by Zeilberger's algorithm \cite{PWZ}; in the Lean development it is \code{apery\_rec}, proved
+from such a certificate. Note $r(-1-n)=r(n)$.
+
+\subsection{Lucas congruences}
+
+\begin{lemma}[Lucas congruence]\label{lem:lucas}
+Let $p$ be an odd prime, $a\ge0$ and $0\le b<p$. Then $\Ap{pa+b}\equiv\Ap{a}\Ap{b}\pmod p$.
+\end{lemma}
+
+This is classical. Lucas congruences for Ap\'ery numbers go back to Gessel \cite{Gessel}, and Malik and Straub
+\cite{MalikStraub} treat all sporadic Ap\'ery-like sequences, this one included. The proof is elementary, and we
+sketch it.
+
+\begin{proof}[Sketch of proof]
+Write $n=n_0+pn'$ and $k=k_0+pk'$ with $0\le n_0,k_0<p$. By Lucas' theorem \cite{Lucas},
+$\binom nk\equiv\binom{n_0}{k_0}\binom{n'}{k'}$. If $n_0+k_0<p$, then also
+$\binom{n+k}{k}\equiv\binom{n_0+k_0}{k_0}\binom{n'+k'}{k'}$. If $n_0+k_0\ge p$, then both $\binom{n+k}{k}$ (adding
+$n$ and $k$ in base $p$ produces a carry) and $\binom{n_0+k_0}{k_0}$ are $\equiv0\pmod p$. Since $p$ is odd,
+$(-1)^{n+k}=(-1)^{n_0+k_0}(-1)^{n'+k'}$. Summing over $k_0$ and $k'$ gives $\Ap{n}\equiv\Ap{n_0}\Ap{n'}$.
+\end{proof}
+
+In Lean this is \code{Apery.A\_lucas}, proved for every odd prime $p$.
+
+\begin{lemma}\label{lem:L5}
+For all $n\ge1$,
+\begin{equation}\label{eq:L5}
+  2\Ap{n}\equiv\Ap{n-1}\pmod 5 ,\qquad\text{equivalently}\qquad \Ap{n}\equiv3\Ap{n-1}\pmod5. \tag{L5}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+We use strong induction on $n$. For $n=1$: $2\cdot3-1=5$. Assume the claim for all indices $\le n$, and consider
+$n+1$.
+
+\emph{Case $5\nmid n+1$.} Reduce \eqref{eq:R} modulo $5$ and use the hypothesis $\Ap{n-1}\equiv2\Ap{n}$. This gives
+$(n+1)^2\Ap{n+1}\equiv(n^2+n+3+2n^2)\Ap{n}=(3n^2+n+3)\Ap{n}$, while
+$3(n+1)^2=3n^2+6n+3\equiv3n^2+n+3$. Since $(n+1)^2$ is invertible modulo $5$, $\Ap{n+1}\equiv3\Ap{n}$, that is,
+$2\Ap{n+1}\equiv\Ap{n}$.
+
+\emph{Case $n+1=5t$.} By Lemma~\ref{lem:lucas}, $\Ap{5t}\equiv\Ap{t}$ and
+$\Ap{5t-1}=\Ap{5(t-1)+4}\equiv\Ap{t-1}\Ap{4}=1251\,\Ap{t-1}\equiv\Ap{t-1}$. Hence
+$2\Ap{5t}-\Ap{5t-1}\equiv2\Ap{t}-\Ap{t-1}\equiv0$ by the induction hypothesis, as $1\le t<5t$.
+\end{proof}
+
+In Lean this is \code{Apery.two\_A\_modEq}.
+
+\begin{lemma}\label{lem:odd}
+Every $\Ap{n}$ is odd. In particular $\Ap{n}\equiv\Ap{n+1}\pmod 2$.
+\end{lemma}
+
+\begin{proof}
+Since $\binom nk\binom{n+k}k=\binom{n+k}{2k}\binom{2k}k$ and $\binom{2k}{k}$ is even for $k\ge1$, every term with
+$k\ge1$ in the definition of $\Ap{n}$ is even, so $\Ap{n}\equiv1\pmod2$.
+\end{proof}
+
+In Lean these are \code{Apery.A\_odd} and \code{Apery.A\_modEq\_two}.
+
+% ===========================================================================
+\section{Contiguity relations}\label{sec:contig}
+% ===========================================================================
+
+\subsection{The certificate principle}
+All our arguments start from a relation
+\begin{equation}\label{eq:contig}
+  D_m(M)\,\Sm{m}{M}=P_m(M)\,\Ap{M}+Q_m(M)\,\Ap{M-1}\qquad(M\ge1)
+\end{equation}
+with $D_m,P_m,Q_m\in\Z[M]$. Such relations are found by linear algebra and proved by a Gosper-type certificate
+\cite{PWZ}. The certificate always has the shape
+\[
+  R(M,k)=\frac{k^3\,P_c(M,k)}{(M+k)^2},\qquad P_c\in\Z[M,k].
+\]
+
+\begin{lemma}\label{lem:telescoping}
+Let $D,P,Q\in\Z[M]$ and $P_c\in\Z[M,k]$, put $R(M,k)=k^3P_c(M,k)/(M+k)^2$, and suppose that
+\begin{equation}\label{eq:cert}
+  R(M,k+1)\,\nxt(M,k)-R(M,k)=D(M)k^m-P(M)-Q(M)\prev(M,k)
+\end{equation}
+holds as an identity of rational functions in $M,k$. Then $D(M)\Sm{m}{M}=P(M)\Ap{M}+Q(M)\Ap{M-1}$ for all $M\ge1$.
+\end{lemma}
+
+\begin{proof}
+Fix $M\ge1$ and put $G(k)=R(M,k)F(M,k)$ for $0\le k\le M+1$. The denominator $(M+k)^2$ does not vanish there. For
+$0\le k\le M$ we have $F(M,k)\ne0$, so multiplying \eqref{eq:cert} by $F(M,k)$ and using \eqref{eq:ratios} gives
+$G(k+1)-G(k)=\big(D(M)k^m-P(M)\big)F(M,k)-Q(M)F(M-1,k)$. Sum over $0\le k\le M$. The right side sums to
+$D\Sm{m}{M}-P\Ap{M}-Q\Ap{M-1}$, since $F(M-1,M)=0$. The left side telescopes to $G(M+1)-G(0)$. Here $G(0)=0$ because
+of the factor $k^3$, and $G(M+1)=0$ because $F(M,M+1)=0$ while the prefactor is finite (its denominator is
+$(2M+1)^2$).
+\end{proof}
+
+Since \eqref{eq:cert} is an identity of rational functions, checking a certificate is a finite symbolic computation.
+
+\subsection{Explicit relations for small $m$}
+For $m=1,2,3$ the relations and certificates are as follows; each identity \eqref{eq:cert} has been verified
+symbolically.
+\begin{itemize}[leftmargin=*]
+\item $m=1$: $\;5(M+1)\Sm{1}{M}=M(8M+5)\Ap{M}+M^2\Ap{M-1}$, with $P_c=7M+5k$.
+\item $m=2$: $\;5(M+2)\Sm{2}{M}=M^2\big[(13M+7)\Ap{M}+(M-1)\Ap{M-1}\big]$, with
+      \[ P_c=12M^2+15Mk-7M+5k^2-5k. \]
+\item $m=3$: $\;5(M+2)(M+3)\Sm{3}{M}=M^2(M+1)\big[3(7M^2+5M+1)\Ap{M}+(2M^2+1)\Ap{M-1}\big]$, with
+      \[
+      \begin{multlined}[t][0.85\linewidth]
+        P_c=19M^4+25M^3k+9M^3+15M^2k^2+10M^2k-8M^2+5Mk^3\\+15Mk^2-25Mk+7M+10k^3-15k^2+5k .
+      \end{multlined}
+      \]
+\end{itemize}
+The relations for $m=4$ and $m=5$ are given in Sections~\ref{sec:m4} and~\ref{sec:m5}. Their certificates have
+$P_c$ of total degree $6$ and $8$; we do not print them here, and they are in the repository. For $m=2,\dots,8$ the
+relations are also proved in Lean (\code{contig2}, \dots, \code{contig8}), by verifying the certificate identity
+with \code{field\_simp} and \code{ring} and telescoping. For $m\ge6$ the Lean files were generated mechanically from
+the certificates.
+
+\subsection{The general shape}
+For each $1\le m\le12$ a relation \eqref{eq:contig} with a certificate of the above shape has been found and
+verified symbolically; $P_c$ has total degree $2m-2$. In all these cases
+\[
+  D_m=5\prod_{j=2}^{m}(M+j)\quad(m\ge2),\qquad D_1=5(M+1),
+\]
+and $\gcd(P_m,Q_m)=M^a(M+1)^{b_0}$, where $(a,b_0)=(3,1)$ for even $m\ge4$, $(a,b_0)=(2,2)$ for odd $m\ge5$,
+$(a,b_0)=(2,1)$ for $m=3$ and $(a,b_0)=(2,0)$ for $m=2$. We write
+\begin{equation}\label{eq:Bdef}
+  D_m(M)\,\Sm{m}{M}=M^a(M+1)^{b_0}\,B,\qquad B=\Pt(M)\Ap{M}+\Qt(M)\Ap{M-1}.
+\end{equation}
+That this shape persists for all $m$ is conjectural (Section~\ref{sec:open}). The certificates for $m\ge4$ are in
+the repository.
+
+\subsection{The factor $(M+1)^2$}
+
+\begin{lemma}\label{lem:termwise}
+For every $m\ge2$ and every $M\ge0$, $(M+1)^2\mid\Sm{m}{M}$. For $M=2n$ this gives the factor $(2n+1)^2$ in Bala's
+conjectures.
+\end{lemma}
+
+\begin{proof}
+For $k\ge1$, $k\binom{M+k}{k}=\frac{(M+k)!}{(k-1)!\,M!}=(M+1)\binom{M+k}{k-1}$. Hence
+\[
+  \Sm{m}{M}=(M+1)^2\sum_{k=1}^{M}(-1)^{M+k}k^{m-2}\binom Mk\binom{M+k}{k-1}^2.\qedhere
+\]
+\end{proof}
+
+For $m=2$ this is \code{Msucc\_sq\_dvd\_S2} in Lean.
+
+% ===========================================================================
+\section{Conjecture 1: the case $m=2$}\label{sec:m2}
+% ===========================================================================
+
+\begin{theorem}\label{thm:m2}
+For every $M\ge1$, $M^2\mid2\Sm{2}{M}$ and $(M+1)^2\mid\Sm{2}{M}$. In particular $n^2(2n+1)^2\mid\Sm{2}{2n}$ for all
+$n\ge1$.
+\end{theorem}
+
+The statement $M^2\mid2\Sm{2}{M}$ cannot be improved to $M^2\mid\Sm{2}{M}$. Numerically ($M\le60$),
+$\Sm{2}{M}\equiv0\pmod{M^2}$ unless $M\equiv2\pmod4$, in which case $\Sm{2}{M}\equiv M^2/2\pmod{M^2}$. We have not
+proved this residue statement.
+
+The factor $(M+1)^2$ is Lemma~\ref{lem:termwise}. For $M^2$, start from the $m=2$ relation
+\begin{equation}\label{eq:C2}
+  5(M+2)\Sm{2}{M}=M^2B(M),\qquad B(M)=(13M+7)\Ap{M}+(M-1)\Ap{M-1}.\tag{C$_2$}
+\end{equation}
+Then $2\Sm{2}{M}/M^2=2B(M)/(5(M+2))$, so the theorem is equivalent to
+\[
+  5(M+2)\mid 2B(M)\qquad\text{for all }M\ge1 .
+\]
+
+\begin{lemma}\label{lem:m2-3}
+$M^2B(M)=(M+1)^2\big[(2M+3)\Ap{M}+(M-1)\Ap{M+1}\big]$.
+\end{lemma}
+
+\begin{proof}
+By \eqref{eq:R} at $n=M$, $M^2\Ap{M-1}=(M+1)^2\Ap{M+1}-r(M)\Ap{M}$. Substituting, the coefficient of $\Ap{M}$ in
+$M^2B$ becomes $13M^3+7M^2-(M-1)(11M^2+11M+3)=2M^3+7M^2+8M+3=(M+1)^2(2M+3)$.
+\end{proof}
+
+\begin{lemma}\label{lem:m2-4}
+$M^2B(M)\equiv-(M+2)(21M^2+56M+38)\Ap{M+1}\pmod{(M+2)^2}$. In particular $(M+2)\mid M^2B(M)$.
+\end{lemma}
+
+\begin{proof}
+\eqref{eq:R} at $n=M+1$ reads $(M+2)^2\Ap{M+2}=(11M^2+33M+25)\Ap{M+1}+(M+1)^2\Ap{M}$. Hence
+$(M+1)^2\Ap{M}\equiv-(11M^2+33M+25)\Ap{M+1}\pmod{(M+2)^2}$. Inserting this into Lemma~\ref{lem:m2-3} gives
+\[
+M^2B\equiv\big[-(2M+3)(11M^2+33M+25)+(M-1)(M+1)^2\big]\Ap{M+1}=-(21M^3+98M^2+150M+76)\Ap{M+1},
+\]
+and $21M^3+98M^2+150M+76=(M+2)(21M^2+56M+38)$.
+\end{proof}
+
+\begin{lemma}\label{lem:m2-step4}
+$(M+2)\mid2B(M)$.
+\end{lemma}
+
+\begin{proof}
+If $M$ is odd, then $\gcd(M^2,M+2)=1$ and Lemma~\ref{lem:m2-4} gives $(M+2)\mid B$. Suppose $M=2u$ is even. Lemma~\ref{lem:m2-4}
+reads $4u^2B\equiv-2(u+1)\cdot2(42u^2+56u+19)\Ap{M+1}\pmod{4(u+1)^2}$. All terms are divisible by $4$, so dividing
+by $4$ gives $u^2B\equiv-(u+1)(42u^2+56u+19)\Ap{M+1}\pmod{(u+1)^2}$. Thus $(u+1)\mid u^2B$. Since
+$\gcd(u^2,u+1)=1$, we get $(u+1)\mid B$, i.e.\ $(M+2)\mid2B$.
+\end{proof}
+
+\begin{lemma}\label{lem:m2-step5}
+$5\mid B(M)$.
+\end{lemma}
+
+\begin{proof}
+If $5\nmid M$, then \eqref{eq:C2} gives $5\mid M^2B$, hence $5\mid B$. If $5\mid M$, then
+$B\equiv2\Ap{M}-\Ap{M-1}\equiv0\pmod5$ by \eqref{eq:L5}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:m2}]
+We show $\vp{2B}\ge\vp{5(M+2)}$ for every prime $p$. For $p\ne5$ this is Lemma~\ref{lem:m2-step4}. For $p=5$ and
+$5\nmid M+2$ we need $\vp[5]{B}\ge1$, which is Lemma~\ref{lem:m2-step5}. For $p=5$ and $5\mid M+2$ we have $5\nmid M$,
+and \eqref{eq:C2} gives $\vp[5]{M^2B}=\vp[5]{5(M+2)\Sm{2}{M}}\ge1+\vp[5]{M+2}$. So
+$\vp[5]{B}\ge\vp[5]{5(M+2)}$. Hence $5(M+2)\mid 2B$, i.e.\ $M^2\mid2\Sm{2}{M}$. For $M=2n$ this gives
+$4n^2\mid2\Sm{2}{2n}$, so $2n^2\mid\Sm{2}{2n}$. Together with $(2n+1)^2\mid\Sm{2}{2n}$ and $\gcd(n,2n+1)=1$ this
+proves Bala's conjecture~1.
+\end{proof}
+
+% ===========================================================================
+\section{Conjecture 4: the case $m=3$}\label{sec:m3}
+% ===========================================================================
+
+\begin{theorem}\label{thm:m3}
+For every $M\ge1$:
+\textup{(a)} $(M+1)^3\mid2\Sm{3}{M}$; \textup{(b)} $M^2(M+1)\mid6\Sm{3}{M}$; hence
+\textup{(c)} $M^2(M+1)^3\mid6\Sm{3}{M}$.
+For $M=2n$, \textup{(c)} reads $2n^2(2n+1)^3\mid3\Sm{3}{2n}$, which contains Bala's conjecture~4.
+\end{theorem}
+
+The constants are sharp. $3\Sm{3}{M}\not\equiv0\pmod{M^2(M+1)^3}$ for some $M$, and neither $M^3$ nor $(M+1)^4$
+divides $6\Sm{3}{M}$ in general.
+
+\subsection*{Auxiliary quantities}
+Put
+\begin{align*}
+  B_3&=3(7M^2+5M+1)\Ap{M}+(2M^2+1)\Ap{M-1}, & C_3&=(2M^2+1)\Ap{M+1}-(M^2+5M+3)\Ap{M},\\
+  Q&=13M^3+66M^2+94M+38, & R&=72M^4+510M^3+1273M^2+1295M+441,\\
+  E&=Q\,\Ap{M+1}-(M+2)(M^2+5M+3)\Ap{M+2}, & G&=(M+3)Q\,\Ap{M+3}-2R\,\Ap{M+2}.
+\end{align*}
+The contiguity relation of Section~\ref{sec:contig} reads
+\begin{equation}\label{eq:C3}
+  5(M+2)(M+3)\Sm{3}{M}=M^2(M+1)B_3 .\tag{C$_3$}
+\end{equation}
+
+\begin{lemma}\label{lem:m3-I}
+For all $M\ge1$,
+\begin{align}
+  M^2B_3&=(M+1)^2C_3, \tag{I$_1$}\label{eq:m3I1}\\
+  (M+1)^2C_3&=(M+2)E, \tag{I$_2$}\label{eq:m3I2}\\
+  (M+1)^2(M+2)C_3&=(M+3)G. \tag{I$_3$}\label{eq:m3I3}
+\end{align}
+Consequently $M^2B_3=(M+2)E$, $M^2(M+2)B_3=(M+3)G$, and
+\begin{equation}\label{eq:m3star}
+  5(M+2)(M+3)\Sm{3}{M}=(M+1)^3C_3 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For \eqref{eq:m3I1}, substitute \eqref{eq:R} at $n=M$, $M^2\Ap{M-1}=(M+1)^2\Ap{M+1}-r(M)\Ap{M}$, into $M^2B_3$.
+The coefficient of $\Ap{M}$ becomes $3M^2(7M^2+5M+1)-(2M^2+1)r(M)=-(M+1)^2(M^2+5M+3)$.
+
+For \eqref{eq:m3I2}, use \eqref{eq:R} at $n=M+1$, $(M+1)^2\Ap{M}=(M+2)^2\Ap{M+2}-r(M+1)\Ap{M+1}$. The coefficient
+of $\Ap{M+1}$ is $(2M^2+1)(M+1)^2+(M^2+5M+3)r(M+1)=(M+2)Q$, and that of $\Ap{M+2}$ is $-(M+2)^2(M^2+5M+3)$.
+
+For \eqref{eq:m3I3}, multiply \eqref{eq:m3I2} by $M+2$ and use \eqref{eq:R} at $n=M+2$,
+$(M+2)^2\Ap{M+1}=(M+3)^2\Ap{M+3}-r(M+2)\Ap{M+2}$. The coefficient of $\Ap{M+2}$ is
+$-[Q\,r(M+2)+(M+2)^3(M^2+5M+3)]=-2(M+3)R$, and that of $\Ap{M+3}$ is $(M+3)^2Q$.
+
+Finally, \eqref{eq:m3star} is \eqref{eq:C3} combined with \eqref{eq:m3I1}.
+\end{proof}
+
+\begin{lemma}\label{lem:m3-C}
+\textup{(i)} $(M+2)\mid C_3$; \textup{(ii)} $(M+3)\mid2C_3$; \textup{(iii)} $5\mid C_3$.
+\end{lemma}
+
+\begin{proof}
+(i) By \eqref{eq:m3I2}, $(M+2)\mid(M+1)^2C_3$, and $\gcd(M+2,M+1)=1$.
+
+(ii) By \eqref{eq:m3I3}, $(M+3)\mid(M+1)^2(M+2)C_3$. If $M$ is even, $\gcd(M+3,(M+1)^2(M+2))=1$, so
+$(M+3)\mid C_3$. If $M$ is odd, write $M+1=2u$ and $M+3=2(u+1)$. Then $G=2\big[(u+1)Q\Ap{M+3}-R\Ap{M+2}\big]$, and
+\eqref{eq:m3I3} becomes $u^2(M+2)C_3=(u+1)\big[(u+1)Q\Ap{M+3}-R\Ap{M+2}\big]$. Since $\gcd(u+1,u)=1$ and
+$\gcd(u+1,M+2)=\gcd(u+1,2u+1)=1$, we get $(u+1)\mid C_3$, i.e.\ $(M+3)\mid2C_3$.
+
+(iii) By \eqref{eq:L5} at $n=M+1$, $\Ap{M}\equiv2\Ap{M+1}\pmod5$. So
+$C_3\equiv\big[(2M^2+1)-2(M^2+5M+3)\big]\Ap{M+1}=-5(2M+1)\Ap{M+1}\equiv0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:m3}\textup{(a)}]
+By Lemma~\ref{lem:m3-C}(i),(ii) and $\gcd(M+2,M+3)=1$, we can write $2C_3=(M+2)(M+3)D$. Then
+\eqref{eq:m3star} gives $10\,\Sm{3}{M}=(M+1)^3D$. If $5\nmid M+1$, this gives $(M+1)^3\mid2\Sm{3}{M}$. If
+$5\mid M+1$, then $5\nmid(M+2)(M+3)$, and $5\mid2C_3$ forces $5\mid D$. Writing $D=5D'$, we get
+$2\Sm{3}{M}=(M+1)^3D'$.
+\end{proof}
+
+\begin{lemma}\label{lem:m3-B}
+\textup{(i)} $(M+2)\mid2B_3$; \textup{(ii)} $(M+3)\mid3B_3$; \textup{(iii)} $5\mid B_3$; hence
+\textup{(iv)} $5(M+2)(M+3)\mid6B_3$.
+\end{lemma}
+
+\begin{proof}
+(i) We have $M^2B_3=(M+2)E$. If $M$ is odd, $\gcd(M^2,M+2)=1$. If $M=2u$, then $Q(2u)$ and $M+2$ are even, so
+$E=2E'$. Then $4u^2B_3=2(u+1)\cdot2E'$, i.e.\ $u^2B_3=(u+1)E'$, and $\gcd(u+1,u)=1$ gives $(u+1)\mid B_3$.
+
+(ii) We have $M^2(M+2)B_3=(M+3)G$. If $3\nmid M$, then $\gcd(M+3,M^2(M+2))=1$. If $M=3u$, then
+$R(3u)\equiv R(0)=441\equiv0\pmod3$ and $3\mid M+3$, so $G=3G'$. Then $9u^2(M+2)B_3=3(u+1)\cdot3G'$, so
+$u^2(M+2)B_3=(u+1)G'$. Since $\gcd(u+1,u)=1$ and $\gcd(u+1,3u+2)=1$, we get $(u+1)\mid B_3$, i.e.\
+$(M+3)\mid3B_3$.
+
+(iii) By \eqref{eq:L5} at $n=M$, $\Ap{M-1}\equiv2\Ap{M}$. So
+$B_3\equiv\big[3(7M^2+5M+1)+2(2M^2+1)\big]\Ap{M}=5(5M^2+3M+1)\Ap{M}\equiv0\pmod5$.
+
+(iv) By (i), (ii) and $\gcd(M+2,M+3)=1$, we can write $6B_3=(M+2)(M+3)H$. If $5\nmid(M+2)(M+3)$, then (iii) forces
+$5\mid H$. If $5\mid(M+2)(M+3)$, then $5\nmid M(M+1)$. Multiplying \eqref{eq:C3} by $6$ and cancelling
+$(M+2)(M+3)$ gives $30\,\Sm{3}{M}=M^2(M+1)H$, so again $5\mid H$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:m3}\textup{(b)},\textup{(c)}]
+Write $6B_3=5(M+2)(M+3)H'$. Multiplying \eqref{eq:C3} by $6$ gives $6\Sm{3}{M}=M^2(M+1)H'$, which is (b). For (c),
+combine (a), (b) and $\gcd(M,M+1)=1$.
+\end{proof}
+
+% ===========================================================================
+\section{Conjecture 2 at $m=4$}\label{sec:m4}
+% ===========================================================================
+
+\begin{theorem}\label{thm:m4}
+For every $M\ge1$, $M^3(M+1)^3\mid24\,\Sm{4}{M}$. For $M=2n$ this gives $n^3(2n+1)^3\mid3\Sm{4}{2n}$, which
+contains Bala's conjecture~2 at $m=4$ \textup{(}$C_4=3$\textup{)} with an extra factor $2n+1$.
+\end{theorem}
+
+The constant $24$ is sharp: $12\Sm{4}{M}$ and $8\Sm{4}{M}$ both fail for some $M$, as do $M^4$ and $(M+1)^4$. Here
+$24=2^3\cdot3$. The prime $3$ is the von Staudt--Clausen prime of $B_2$ (Section~\ref{sec:prime}), and $2^3$ is the
+uniform $2$-adic deficit for even $m$ (Section~\ref{sec:open}).
+
+\subsection*{Polynomials and auxiliary quantities}
+\begin{gather*}
+P=34M^3+74M^2+70M+21,\qquad Q=3(M^3+M^2-1),\qquad c_1=M^3+6M^2+15M+9,\\
+c_2=8M^4+74M^3+231M^2+282M+114,\qquad c_3=89M^5+999M^4+4229M^3+8405M^2+7770M+2646,\\
+c_4=987M^6+14040M^5+80410M^4+235888M^3+370905M^2+293328M+90072,
+\end{gather*}
+\begin{gather*}
+B=P\Ap{M}+Q\Ap{M-1},\qquad C=Q\Ap{M+1}+c_1\Ap{M},\qquad E=(M+2)c_1\Ap{M+2}-c_2\Ap{M+1},\\
+G=c_3\Ap{M+2}-(M+3)c_2\Ap{M+3},\qquad K=(M+4)c_3\Ap{M+4}-c_4\Ap{M+3}.
+\end{gather*}
+
+\subsection*{Contiguity and recurrence consequences}
+The contiguity relation, with a certificate of total degree $6$ (Lemma~\ref{lem:telescoping}; \code{contig4} in
+Lean), is
+\begin{equation}\label{eq:C4}
+  5(M+2)(M+3)(M+4)\,\Sm{4}{M}=M^3(M+1)\,B .\tag{C$_4$}
+\end{equation}
+Substituting \eqref{eq:R} at $n=M,\dots,M+3$ into the definitions gives the identities
+\begin{equation}\label{eq:m4I}
+\begin{gathered}
+  M^2B=(M+1)^2C,\qquad M^2B=(M+2)E,\\
+  M^2(M+2)B=(M+3)G,\qquad M^2(M+2)(M+3)B=(M+4)K.
+\end{gathered}\tag{I$_1$--I$_4$}
+\end{equation}
+
+\subsection*{Small facts}
+\begin{enumerate}[label=(F\arabic*),leftmargin=*]
+\item[(F5)] $5\mid B$ and $5\mid C$. By \eqref{eq:L5}, $B\equiv(P+2Q)\Ap{M}=5(8M^3+16M^2+14M+3)\Ap{M}$ and
+      $C\equiv(Q+2c_1)\Ap{M+1}=5(M^3+3M^2+6M+3)\Ap{M+1}$.
+\item[(FE)] If $M$ is even, then $E$ is even, since $c_2(M)$ and $M+2$ are even.
+\item[(FG)] If $3\mid M$, then $3\mid G$, since $c_3(0)=2646=3\cdot882$ and $3\mid M+3$.
+\item[(FK)] If $M\equiv2\pmod3$, then $3\mid K$, since $c_4(-1)\equiv0\pmod3$ and $3\mid M+4$. If $M\equiv4\pmod8$, then
+      $8\mid K$, since $c_4(4)\equiv0\pmod8$ and $8\mid M+4$.
+\end{enumerate}
+
+\subsection*{The valuation argument}
+Let $T=5(M+1)^2(M+2)(M+3)(M+4)$. We claim that $T\mid24B$. Given the claim, multiplying \eqref{eq:C4} by $24$ gives
+$24\Sm{4}{M}=M^3(M+1)^3\cdot(24B/T)$, which is the theorem. We check $\vp{24B}\ge\vp{T}$ prime by prime. A prime
+$p\ge5$ divides at most one of $M,\dots,M+4$.
+
+\emph{Primes $p\ge5$ dividing $M+j$, $1\le j\le4$.} The left side of the $j$-th identity in \eqref{eq:m4I} is $M^2$
+times factors coprime to $p$ times $B$. So $\vp{B}\ge\vp{M+j}$, and $\vp{B}\ge2\vp{M+1}$ for $j=1$. This accounts
+for $\vp{T}$, except for the explicit factor $5$.
+
+\emph{The prime $5$.} If $5\mid M$, then $\vp[5]{T}=1\le\vp[5]{B}$ by (F5). If $5\mid M+1$, then
+$\vp[5]{B}=2\vp[5]{M+1}+\vp[5]{C}\ge2\vp[5]{M+1}+1$ by (I$_1$) and (F5). If $5\mid M+j$ with $j\in\{2,3,4\}$, then
+$\vp[5]{B}\ge\vp[5]{M+j}$ as above, but one more factor of $5$ is needed. We obtain it from the relation itself:
+write $24B=T'H$ with $T'=T/5$, which is possible by the other cases. Then \eqref{eq:C4} times $24$ gives
+$120\,\Sm{4}{M}=M^3(M+1)^3H$, and $5\nmid M(M+1)$ forces $5\mid H$.
+
+\emph{The prime $3$.} Suppose $3\mid M$. Among $M+1,\dots,M+4$ only $M+3$ is divisible by $3$, and one of
+$\vp[3]{M}$, $\vp[3]{M+3}$ equals $1$. From (I$_3$), $2\vp[3]{M}+\vp[3]{B}=\vp[3]{M+3}+\vp[3]{G}$. If
+$\vp[3]{M}=1$, then (FG) gives $\vp[3]{B}\ge\vp[3]{M+3}-1$, and the factor $3$ of $24$ supplies the missing $3$.
+If $\vp[3]{M+3}=1$, nothing is needed.
+
+Suppose $M\equiv2\pmod3$. Then $3\mid M+1$ and $3\mid M+4$, and one of them has valuation exactly $1$. By (I$_1$),
+$\vp[3]{B}\ge2\vp[3]{M+1}$. By (I$_4$) and (FK), $\vp[3]{B}=\vp[3]{M+4}+\vp[3]{K}\ge\vp[3]{M+4}+1$. If
+$\vp[3]{M+4}=1$ we need $2\vp[3]{M+1}+1\le\vp[3]{B}+1$, which holds. If $\vp[3]{M+1}=1$ we need
+$2+\vp[3]{M+4}\le\vp[3]{B}+1$, which also holds.
+
+Suppose $M\equiv1\pmod3$. Then only $M+2$ is divisible by $3$, and $\vp[3]{B}\ge\vp[3]{M+2}$ by (I$_2$), as
+$\gcd(M+2,M^2)$ is a power of $2$.
+
+\emph{The prime $2$, $M$ odd.} Here $M+1$ and $M+3$ are even, one of them with $\vp[2]{\cdot}=1$. We have
+$\vp[2]{B}\ge2\vp[2]{M+1}$ by (I$_1$), and $\vp[2]{B}\ge\vp[2]{M+3}$ by (I$_3$), since $M^2(M+2)$ is odd. We need
+$\vp[2]{B}+3\ge2\vp[2]{M+1}+\vp[2]{M+3}$. If $\vp[2]{M+3}=1$, use (I$_1$); if $\vp[2]{M+1}=1$, use (I$_3$).
+
+\emph{The prime $2$, $M$ even.} Here $M+2$ and $M+4$ are even, one of them with $\vp[2]{\cdot}=1$. We need
+$\vp[2]{B}+3\ge\vp[2]{M+2}+\vp[2]{M+4}$.
+\begin{itemize}[leftmargin=*]
+  \item If $M\equiv2\pmod4$, then $\vp[2]{M+4}=1$, and (I$_2$) gives $2+\vp[2]{B}=\vp[2]{M+2}+\vp[2]{E}\ge\vp[2]{M+2}$.
+  \item If $M\equiv0\pmod8$, then $\vp[2]{M+4}=2$ and $\vp[2]{M+2}=1$, and the inequality is trivial.
+  \item If $M\equiv4\pmod8$, then $\vp[2]{M+2}=1$ and $\vp[2]{M}=2$. By (I$_4$) and (FK),
+        $4+1+\vp[2]{B}=\vp[2]{M+4}+\vp[2]{K}\ge\vp[2]{M+4}+3$. This case is tight.
+\end{itemize}
+This proves the claim, and with it Theorem~\ref{thm:m4}. \qed
+
+\begin{remark}[Chain form]
+The Lean proof (\code{Bala357559Glue4}) writes the same argument as a chain of exact divisions:
+$B=(M+1)^2B_1$ by (I$_1$); $2B_1=(M+2)B_2$ by (I$_2$) and (FE); $(M+3)\mid6B_2$ and $(M+4)\mid12B_2$ by (I$_3$),
+(I$_4$), (FG), (FK) and a case split on $M$ modulo $24$; since $\gcd(M+3,M+4)=1$, $12B_2=(M+3)(M+4)H$. Then
+$24B=(M+1)^2(M+2)(M+3)(M+4)H$ and $120\,\Sm{4}{M}=M^3(M+1)^3H$, and finally $5\mid H$ by the three cases above.
+\end{remark}
+
+% ===========================================================================
+\section{Conjecture 3 at $m=5$}\label{sec:m5}
+% ===========================================================================
+
+\begin{theorem}\label{thm:m5}
+For every $M\ge1$: \textup{(a)} $M^2(M+1)^4\mid120\,\Sm{5}{M}$; \textup{(b)} if $M$ is even,
+$M^2(M+1)^4\mid60\,\Sm{5}{M}$. With $M=2n$, \textup{(b)} gives $n^2(2n+1)^4\mid15\,\Sm{5}{2n}$, which is Bala's
+conjecture~3 at $m=5$ \textup{(}$C_5=15$\textup{)}.
+\end{theorem}
+
+The constant in (a) is sharp: $60\Sm{5}{M}$, $40\Sm{5}{M}$ and $24\Sm{5}{M}$ each fail for some odd $M$. The
+exponents cannot be raised either: $M^3$ and $(M+1)^5$ fail with any bounded constant. The constant in (b) is not
+sharp. The valuation method of Section~\ref{sec:valuation} proves $M^2(M+1)^4\mid30\,\Sm{5}{M}$ for even $M$
+(certificate \code{a357559\_valprover\_m5\_even}; Lean \code{main5\_even}), and $15\Sm{5}{M}$ fails at
+$M=2,6,10,\dots$. Below we give the hand proof of (a) and (b).
+
+\subsection*{Polynomials and auxiliary quantities}
+Put
+\begin{gather*}
+P=55M^5+160M^4+260M^3+125M^2+3M-12,\qquad Q=5M^5+10M^4+15M^3+M-4,\\
+w_1=5M^4+20M^3+25M^2-17M-12,\qquad u_2=5M^6+65M^5+295M^4+510M^3+134M^2-338M-152,
+\end{gather*}
+and let $u_3,u_4,u_5\in\Z[M]$ be the polynomials of degrees $7,8,9$ produced by the recurrence (they are listed
+in the repository script \code{a357559\_m5\_certify.py}). Define
+\begin{gather*}
+B=P\Ap{M}+Q\Ap{M-1},\qquad C=Q\Ap{M+1}-w_1\Ap{M},\qquad X_2=u_2\Ap{M+1}-(M+2)w_1\Ap{M+2},\\
+X_3=(M+3)u_2\Ap{M+3}-u_3\Ap{M+2},\quad X_4=u_4\Ap{M+3}-(M+4)u_3\Ap{M+4},\quad X_5=(M+5)u_4\Ap{M+5}-u_5\Ap{M+4}.
+\end{gather*}
+
+\subsection*{Contiguity and recurrence consequences}
+The contiguity relation, with a certificate of total degree $8$ (\code{contig5} in Lean), is
+\begin{equation}\label{eq:C5}
+  5(M+2)(M+3)(M+4)(M+5)\,\Sm{5}{M}=M^2(M+1)^2\,B .\tag{C$_5$}
+\end{equation}
+The recurrence gives
+\begin{equation}\label{eq:m5I}
+\begin{gathered}
+  M^2B=(M+1)^2C,\qquad M^2B=(M+2)X_2,\qquad M^2(M+2)B=(M+3)X_3,\\
+  M^2(M+2)(M+3)B=(M+4)X_4,\qquad M^2(M+2)(M+3)(M+4)B=(M+5)X_5.
+\end{gathered}\tag{I$_1$--I$_5$}
+\end{equation}
+These have the same shape as for $m=4$: (I$_j$) says that $M+j$ divides $M^2(M+2)\cdots(M+j-1)B$.
+
+\subsection*{Facts}
+\begin{itemize}[leftmargin=*]
+\item[(F5)] $5\mid B$. By \eqref{eq:L5}, $B\equiv(P+2Q)\Ap{M}=5(13M^5+36M^4+58M^3+25M^2+M-4)\Ap{M}$.
+\item[(F25)] $25\mid X_5$ for all $M$. Write
+      \[ X_5=\big((M+5)u_4-2u_5\big)\Ap{M+5}-u_5\big(\Ap{M+4}-2\Ap{M+5}\big). \]
+      For every integer $M$ we have $25\mid(M+5)u_4(M)-2u_5(M)$ and $5\mid u_5(M)$; these are polynomial
+      congruences, checked on all residues modulo $25$. Moreover $5\mid\Ap{M+4}-2\Ap{M+5}$ by \eqref{eq:L5}. This is
+      the one place where the Lucas input is used beyond a single factor $5$.
+\item[(F3)] $3\mid X_3,X_4,X_5$ for all $M$: both coefficients of each vanish modulo $3$ on every residue class.
+\item[(F4)] If $M$ is even, $4\mid X_2$.
+\item[(F16)] If $M\equiv4\pmod8$, $16\mid X_4$.
+\item[(F8)] If $M\equiv3\pmod8$, $8\mid X_5$.
+\item[(F2)] If $M$ is even, $B$ is even.
+\end{itemize}
+Facts (F4), (F16), (F8) and (F2) are coefficient-wise polynomial congruences on the stated classes.
+
+\subsection*{Valuation argument}
+Let $U=(M+1)^2(M+2)(M+3)(M+4)(M+5)$ and $T=5U$. We claim that $U\mid24B$, and that $U\mid12B$ for even $M$. Given
+this, write $24B=UB'$. Multiplying \eqref{eq:C5} by $24$ gives
+$5(M+2)\cdots(M+5)\cdot24\Sm{5}{M}=M^2(M+1)^2UB'$, i.e.\ $120\,\Sm{5}{M}=M^2(M+1)^4B'$. For even $M$ the same
+computation with $12$ gives $60\,\Sm{5}{M}=M^2(M+1)^4B''$.
+
+\emph{Primes $p\ge7$.} Such a $p$ divides at most one of $M,\dots,M+5$. If $p\mid M+j$, then (I$_j$) gives
+$\vp{B}\ge\vp{M+j}$ (resp.\ $\ge 2\vp{M+1}$ for $j=1$). Nothing else is needed.
+
+\emph{The prime $5$.} Either $5$ divides exactly one of $M+1,\dots,M+4$, or it divides both $M$ and $M+5$. If
+$5\mid M+j$ with $1\le j\le4$, use (I$_j$) as above. Suppose $5\mid M$. Then $\vp[5]{U}=\vp[5]{M+5}$, and (I$_5$)
+gives $2\vp[5]{M}+\vp[5]{B}=\vp[5]{M+5}+\vp[5]{X_5}$. If $\vp[5]{M}=1$, then
+$\vp[5]{B}=\vp[5]{M+5}+\vp[5]{X_5}-2\ge\vp[5]{M+5}$ by (F25). If $\vp[5]{M}\ge2$, then
+$\vp[5]{M+5}=1\le\vp[5]{B}$ by (F5). So the $5$-part of $U$ always divides $B$. The factor $5$ of $T$ is the explicit
+$5$ in \eqref{eq:C5} and costs nothing.
+
+\emph{The prime $3$.} The pairs are $(M,M+3)$, $(M+1,M+4)$ and $(M+2,M+5)$; in the pair divisible by $3$, one member
+has $\vp[3]{\cdot}=1$.
+\begin{itemize}[leftmargin=*]
+\item $3\mid M$: $\vp[3]{U}=\vp[3]{M+3}$, and (I$_3$) gives $2\vp[3]{M}+\vp[3]{B}=\vp[3]{M+3}+\vp[3]{X_3}$. If
+      $\vp[3]{M}=1$, then (F3) gives $\vp[3]{B}\ge\vp[3]{M+3}-1$, and the $3$ in $24$ covers the difference. If
+      $\vp[3]{M}\ge2$, then $\vp[3]{M+3}=1\le1+\vp[3]{B}$.
+\item $3\mid M+1$: $\vp[3]{U}=2\vp[3]{M+1}+\vp[3]{M+4}$. (I$_1$) gives $\vp[3]{B}\ge2\vp[3]{M+1}$, and (I$_4$) with (F3)
+      gives $\vp[3]{B}=\vp[3]{M+4}+\vp[3]{X_4}\ge\vp[3]{M+4}+1$. If $\vp[3]{M+1}=1$, the second bound gives
+      $1+\vp[3]{B}\ge2+\vp[3]{M+4}$. If $\vp[3]{M+4}=1$, the first gives $1+\vp[3]{B}\ge2\vp[3]{M+1}+1$.
+\item $3\mid M+2$: $\vp[3]{U}=\vp[3]{M+2}+\vp[3]{M+5}$. (I$_2$) gives $\vp[3]{B}=\vp[3]{M+2}+\vp[3]{X_2}$, and (I$_5$)
+      gives $\vp[3]{M+2}+\vp[3]{B}=\vp[3]{M+5}+\vp[3]{X_5}$. If $\vp[3]{M+2}=1$, then
+      $\vp[3]{B}=\vp[3]{M+5}+\vp[3]{X_5}-1\ge\vp[3]{M+5}$ by (F3), so $1+\vp[3]{B}\ge\vp[3]{U}$. If
+      $\vp[3]{M+5}=1$, then $\vp[3]{B}\ge\vp[3]{M+2}$ suffices together with the extra $3$.
+\end{itemize}
+
+\emph{The prime $2$, $M$ even.} Here $\vp[2]{U}=\vp[2]{M+2}+\vp[2]{M+4}$, and one of the two terms equals $1$.
+\begin{itemize}[leftmargin=*]
+\item $M\equiv2\pmod4$: (I$_2$) and (F4) give $2+\vp[2]{B}=\vp[2]{M+2}+\vp[2]{X_2}\ge\vp[2]{M+2}+2$. So
+      $\vp[2]{B}\ge\vp[2]{M+2}=\vp[2]{U}-1$, and one factor $2$ suffices.
+\item $M\equiv4\pmod8$: (I$_4$) and (F16) give $4+1+\vp[2]{B}=\vp[2]{M+4}+\vp[2]{X_4}\ge\vp[2]{M+4}+4$. So
+      $\vp[2]{B}\ge\vp[2]{M+4}-1=\vp[2]{U}-2$, and two factors suffice.
+\item $M\equiv0\pmod8$: $\vp[2]{U}=3\le2+\vp[2]{B}$ by (F2).
+\end{itemize}
+Hence $U\mid12B$ for even $M$: the $3$-part needs one $3$, and the $2$-part needs $2^2$.
+
+\emph{The prime $2$, $M$ odd.} Here $\vp[2]{U}=2\vp[2]{M+1}+\vp[2]{M+3}+\vp[2]{M+5}$.
+\begin{itemize}[leftmargin=*]
+\item $M\equiv1\pmod4$: $\vp[2]{M+1}=\vp[2]{M+5}=1$ and $\vp[2]{M+3}\ge2$. (I$_3$), where $M^2(M+2)$ is odd, gives
+      $\vp[2]{B}\ge\vp[2]{M+3}=\vp[2]{U}-3$.
+\item $M\equiv3\pmod8$: $\vp[2]{M+1}=2$, $\vp[2]{M+3}=1$ and $\vp[2]{M+5}\ge3$. (I$_5$) gives
+      $\vp[2]{M+3}+\vp[2]{B}=\vp[2]{M+5}+\vp[2]{X_5}$, so $\vp[2]{B}\ge\vp[2]{M+5}+2=\vp[2]{U}-3$ by (F8).
+\item $M\equiv7\pmod8$: $\vp[2]{M+1}\ge3$, $\vp[2]{M+3}=1$ and $\vp[2]{M+5}=2$. (I$_1$) gives
+      $\vp[2]{B}\ge2\vp[2]{M+1}=\vp[2]{U}-3$.
+\end{itemize}
+So $2^3$ suffices, and $U\mid24B$. This proves Theorem~\ref{thm:m5}. \qed
+
+\begin{remark}
+In chain form: $B=(M+1)^2B_1$; $2B_1=(M+2)B_2$; $6B_2=(M+3)B_3$ ($3B_2$ for even $M$); $2B_3=(M+4)B_4$;
+$B_4=(M+5)B_5$. Hence $24B=UB_5$ ($12B=UB_5$ for even $M$). Each step is the valuation argument above, written
+with explicit B\'ezout coefficients after parametrising the residue class of $M$. Here $120=2^3\cdot3\cdot5$, where
+$3$ and $5$ are the von Staudt--Clausen primes of $B_4$ ($(p-1)\mid4$) and $2^3$ is the odd-$M$ $2$-adic deficit.
+\end{remark}
+
+% ===========================================================================
+\section{The valuation method for fixed $m$}\label{sec:valuation}
+% ===========================================================================
+
+The proof for $m=5$ is a finite case analysis that can be automated. We describe the method, argue its soundness,
+and state the results for $6\le m\le11$. The implementation is \code{scripts/a357559\_valuation\_prover.py}; its
+output certificates are in \code{certificates/}.
+
+\subsection{Setting and target}
+Fix $m$ and a contiguity relation of the shape of Section~\ref{sec:contig},
+\[
+  D_m(M)\Sm{m}{M}=M^a(M+1)^{b_0}B,\qquad B=\Pt(M)\Ap{M}+\Qt(M)\Ap{M-1},\qquad D_m=5\prod_{j=2}^m(M+j),
+\]
+with $(a,b_0)=(3,1)$ for even $m\ge4$ and $(2,2)$ for odd $m\ge5$. The program asserts both shapes. The relation
+itself is a Gosper-certified identity (Lemma~\ref{lem:telescoping}), verified symbolically, and in Lean for $m\le8$.
+Let
+\[
+  T=5(M+1)^2\prod_{j=2}^m(M+j)=(M+1)^2D_m .
+\]
+The \emph{target} is $T\mid cB$ for all $M\ge1$, for a given constant $c$. Suppose the target holds, and write
+$cB=TY$. Then $cD_m\Sm{m}{M}=M^a(M+1)^{b_0}TY=M^a(M+1)^{b_0+2}D_mY$, and $D_m(M)\ne0$, so
+\[
+  M^a(M+1)^{b_0+2}\mid c\,\Sm{m}{M}\qquad\text{for all }M\ge1,
+\]
+i.e.\ $M^3(M+1)^3\mid c\Sm{m}{M}$ for even $m$ and $M^2(M+1)^4\mid c\Sm{m}{M}$ for odd $m$. The same applies with
+$M$ restricted to even values.
+
+\subsection{Ingredients}
+\emph{(1) Chain identities.} Run Ap\'ery's recurrence backwards from $(\Ap{M+j},\Ap{M+j-1})$ to
+$(\Ap{M},\Ap{M-1})$, using \eqref{eq:R} at $n\ge1$. This gives
+\begin{equation}\label{eq:chain}
+  M^2B=(M+1)^2X_1,\qquad M^2(M+2)\cdots(M+j-1)\,B=(M+j)\,X_j\quad(2\le j\le m),\tag{I$_j$}
+\end{equation}
+with $X_j=\alpha_j\Ap{M+j}+\beta_j\Ap{M+j-1}$ and $\alpha_j,\beta_j\in\Z[M]$. That the cofactors are polynomials,
+i.e.\ that $(M+1)^2(M+2)\cdots(M+j)$ divides the cleared numerator, is checked exactly by computer algebra. The
+identities are also checked numerically for $M<200$. We set $X_0=B$, with $\alpha_0=\Pt$, $\beta_0=\Qt$ and indices
+$M,M-1$. Section~\ref{sec:reflection} explains why the divisibility holds for $2\le j\le m$.
+
+\emph{(2) Facts about the Ap\'ery numbers.} We use the Lucas congruence (Lemma~\ref{lem:lucas}) for odd $p$; the
+parity (Lemma~\ref{lem:odd}); and, for $p=5$, the global relation $\Ap{n+1}\equiv3\Ap{n}\pmod5$ (Lemma~\ref{lem:L5}).
+Call $p$ \emph{geometric} if $\Ap{b}\equiv\rho^b\pmod p$ for $0\le b\le p-1$ with $\rho\not\equiv0$. For such $p$,
+Lemma~\ref{lem:lucas} and induction on $n$ give $\Ap{n+1}\equiv\rho\Ap{n}$ for all $n$. Write $n=pa+b$. If $b<p-1$,
+then $\Ap{n+1}\equiv\Ap{a}\Ap{b+1}=\rho\Ap{a}\Ap{b}$. If $b=p-1$, then
+$\Ap{n+1}\equiv\Ap{a+1}\equiv\rho\Ap{a}=\rho\Ap{a}\Ap{p-1}$, because $\Ap{p-1}\equiv\rho^{p-1}=1$. Among the primes
+$p\le11$, only $p=5$ is geometric, with $\rho=3$.
+
+\emph{(3) Polynomial congruences on residue classes.} For $f\in\Z[M]$ the map $M\mapsto f(M)\bmod p^E$ has period
+$p^E$. So on a class $M=r+p^et$, the value $f(M)\bmod p^E$ depends only on $t\bmod p^{E-e}$, and ``$p^E$ divides
+$f(M)$ for every $M\equiv r\pmod{p^e}$'' is decided by $p^{E-e}$ evaluations. For each class the program computes
+the exact minimum
+\[
+  \ell=\min_{M\equiv r\ (p^e)}\min\big(\vp{\alpha_j(M)},\vp{\beta_j(M)}\big),
+\]
+capped at $E=e+4$. Then $\vp{X_j}\ge\ell$ on the class.
+
+\emph{(4) Lucas-enhanced bounds.} Let $n=M+j-1$. On a class modulo $p^e$, the lowest $e$ base-$p$ digits of $n$ are
+known. The digit recursion yields a relation $\lambda\Ap{n}\equiv\mu\Ap{n+1}\pmod p$:
+\begin{itemize}[leftmargin=*]
+  \item if the lowest digit is $b<p-1$, take $(\lambda,\mu)=(\Ap{b+1},\Ap{b})$;
+  \item if it is $p-1$, recurse on $\lfloor n/p\rfloor$ and multiply $\mu$ by $\Ap{p-1}$;
+  \item if no known digits are left, there is no relation.
+\end{itemize}
+If $\lambda\not\equiv0$, put $\kappa\equiv\mu/\lambda$ and write
+$X_j=(\alpha_j+\kappa\beta_j)\Ap{n+1}+\beta_j(\Ap{n}-\kappa\Ap{n+1})$. Then
+\[
+  \vp{X_j}\ge\min\big(\ell(\alpha_j+\kappa\beta_j),\ \ell(\beta_j)+1\big).
+\]
+This bound does not depend on the integer lift of $\kappa$: changing $\kappa$ by $p$ changes
+$\alpha_j+\kappa\beta_j$ by $p\beta_j$. If $\lambda\equiv0\not\equiv\mu$, then $p\mid\Ap{n+1}$ and
+$\vp{X_j}\ge\min(\ell(\alpha_j)+1,\ell(\beta_j))$. For $p=2$ we use $\kappa=1$ (Lemma~\ref{lem:odd}), and for $p=5$
+we use the global relation $\Ap{n}\equiv2\Ap{n+1}$. This is exactly the argument behind (F25) in
+Section~\ref{sec:m5}, applied mechanically.
+
+\subsection{The case analysis}
+
+\begin{lemma}[Large primes]\label{lem:largep}
+Let $p>m$, $p\ne5$. Then $\vp{B}\ge\vp{T}$ for every $M\ge1$.
+\end{lemma}
+
+\begin{proof}
+The numbers $M,M+1,\dots,M+m$ lie in a window of length $m+1\le p$, so $p$ divides at most one of them. If $p$
+divides none of $M+1,\dots,M+m$, then $\vp{T}=0$. If $p\mid M+j$ with $1\le j\le m$, then all other factors in
+(I$_j$) are $p$-units. So $\vp{B}=\vp{M+j}+\vp{X_j}\ge\vp{M+j}$ (resp.\ $\ge2\vp{M+1}$ for $j=1$), which equals
+$\vp{T}$.
+\end{proof}
+
+For the primes $p\le m$, and for $p=5$, choose $e$ with $p^e>m$ and split $M$ into classes modulo $p^e$. On a class
+$M\equiv r$, every $\vp{M+i}$ ($0\le i\le m$) is known exactly, with at most one exception. The exception is the
+index $i_0$ with $r+i_0\equiv0\pmod{p^e}$, if it exists, whose valuation is a free variable $v\ge e$. Then
+\[
+  \vp{T}=[p=5]+2\vp{M+1}+\sum_{j=2}^m\vp{M+j}=t_0+t_1v
+\]
+is an affine function of $v$. Each identity (I$_j$) gives the \emph{exact} equation
+\[
+  \vp{B}=\vp{M+j}+\vp{X_j}-2\vp{M}-\sum_{2\le i<j}\vp{M+i}
+\]
+(for $j=1$: $\vp{B}=2\vp{M+1}+\vp{X_1}-2\vp{M}$; for $j=0$: $\vp{B}=\vp{X_0}$). Together with a proven lower bound
+$\ell_j\le\vp{X_j}$ on the class, it gives an affine lower bound $b_0+b_1v\le\vp{B}$. A class is \emph{settled} by a
+witness $j$ if
+\[
+  b_0+b_1v+\vp{c}\ge t_0+t_1v\qquad\text{for all }v\ge e;
+\]
+this is checked at $v=e$ together with $b_1\ge t_1$. If some class is not settled, $e$ is increased (finer classes,
+stronger polynomial facts), up to $p^e\le4000$.
+
+\begin{proposition}[Soundness]\label{prop:sound}
+Fix $m$, $c$ and a contiguity relation as above. Suppose that for every prime $p\le m$, and for $p=5$, every
+residue class modulo the chosen $p^e$ is settled by a witness whose bound $\ell_j$ comes from \textup{(3)} or
+\textup{(4)}. Then $T\mid cB$ for all $M\ge1$, and hence $M^a(M+1)^{b_0+2}\mid c\Sm{m}{M}$ for all $M\ge1$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:largep} it suffices to prove $\vp{T}\le\vp{c}+\vp{B}$ for the finitely many primes $p\le m$
+and $p=5$. Fix such a $p$ and $M\ge1$, and let $r$ be the class of $M$. The settled condition is a linear inequality
+in $v$. For $v=\vp{M+i_0}\ge e$ it gives $t_0+t_1v\le\vp{c}+b_0+b_1v\le\vp{c}+\vp{B}$. The first inequality is the
+settled condition. The second holds because (I$_j$) is an identity and $\ell_j\le\vp{X_j}$ holds on the whole class,
+by (3) or by (4) together with the Lucas congruence. If no index is exceptional, $v$ does not occur and the same
+argument applies.
+\end{proof}
+
+Every step of the method was re-derived by hand. Independently, the checking mode of the program evaluates every
+certified bound $\vp{X_j(M)}\ge\ell_j$ against the actual integers for all $M<700$ in the class, and tests the final
+divisibility for $M<400$. The method reproduces the earlier cases exactly: $m=3$ ($c=6$, with $(a,b_0)=(2,1)$),
+$m=4$ ($c=24$) and $m=5$ ($c=120$; $c=30$ for even $M$).
+
+\subsection{Results for $6\le m\le11$}
+
+\begin{theorem}\label{thm:val}
+For all $M\ge1$:
+\begin{align*}
+  &M^3(M+1)^3\mid120\,\Sm{6}{M}, && M^3(M+1)^3\mid168\,\Sm{8}{M}, && M^3(M+1)^3\mid120\,\Sm{10}{M},\\
+  &M^2(M+1)^4\mid840\,\Sm{7}{M}, && M^2(M+1)^4\mid840\,\Sm{9}{M}, && M^2(M+1)^4\mid1320\,\Sm{11}{M},
+\end{align*}
+and, for even $M$, $M^2(M+1)^4\mid210\,\Sm{7}{M}$, $M^2(M+1)^4\mid210\,\Sm{9}{M}$ and
+$M^2(M+1)^4\mid330\,\Sm{11}{M}$. The cases $m=6,7,8$ are
+also formalised in Lean (Table~\ref{tab:lean}).
+\end{theorem}
+
+\begin{proof}
+Apply Proposition~\ref{prop:sound}. The certificates (one witness and one bound per class) are the files
+\code{a357559\_valprover\_m$m$.log} and, for the even-$M$ statements, \code{a357559\_valprover\_m$m$\_even.log} in
+\code{certificates/}. Table~\ref{tab:val} lists the moduli used.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}c c c c l l@{}}
+\toprule
+$m$ & form & $c_m$ & $c'_m$ & at $M=2n$ & moduli \\
+\midrule
+6  & $M^3(M+1)^3$ & 120  & ---  & $n^3(2n+1)^3\mid15\,S_6(2n)$     & $2^3,3^2,5^2$ \\
+7  & $M^2(M+1)^4$ & 840  & 210  & $2n^2(2n+1)^4\mid105\,S_7(2n)$   & $2^3,3^2,5^2,7^2$ \\
+8  & $M^3(M+1)^3$ & 168  & ---  & $n^3(2n+1)^3\mid21\,S_8(2n)$     & $2^7,3^2,5^2,7^2$ \\
+9  & $M^2(M+1)^4$ & 840  & 210  & $2n^2(2n+1)^4\mid105\,S_9(2n)$   & $2^7,3^3,5^2,7^2$ \\
+10 & $M^3(M+1)^3$ & 120  & ---  & $n^3(2n+1)^3\mid15\,S_{10}(2n)$  & $2^9,3^3,5^2,7^2$ \\
+11 & $M^2(M+1)^4$ & 1320 & 330  & $2n^2(2n+1)^4\mid165\,S_{11}(2n)$ & $2^9,3^3,5^2,7^2,11^2$ \\
+\bottomrule
+\end{tabular}
+\caption{Results of the valuation method. Here $c_m$ is the constant for all $M$, and $c'_m$ is the constant for
+even $M$ where it has been certified. The even-$M$ runs use classes modulo $2^9$ ($m=9$) and $2^{11}$ ($m=11$) at $p=2$. Bala's
+constants are $C_6=15$, $C_7=C_8=C_9=C_{10}=105$, $C_{11}=1155$.}
+\label{tab:val}
+\end{table}
+
+All constants are the numerically sharp ones. The program first determines the least $c$ from data and then proves
+it. They agree with the Bernoulli prediction of Section~\ref{sec:open}: $c_m=8\Ce{m}$ for even $m$ and $c_m=8\Co{m}$
+for odd $m$, namely $8\cdot15$, $8\cdot105$, $8\cdot21$, $8\cdot105$, $8\cdot15$, $8\cdot165$. The case $m=8$ is a
+clean test: $c_8=168=8\cdot3\cdot7$ (the primes with $(p-1)\mid6$). It does not contain the prime $5$, although
+Bala's $C_8=3\cdot5\cdot7$ does. So the relevant constant is the von Staudt--Clausen denominator of $B_{m-2}$ rather
+than the product of the odd primes up to $m$.
+
+\subsection{Lean formalisation of the certificates}\label{subsec:leanval}
+For $m=5,6,7,8$ the certificates were translated mechanically into Lean. The generator
+\code{scripts/a357559\_lean\_valglue\_gen.py} re-runs the class analysis and emits a module
+\code{Bala357559Val$m$}. This module is a complete Lean proof of $T\mid cB$, and hence of
+$M^a(M+1)^{b_0+2}\mid c\Sm{m}{M}$, given the contiguity relation \code{contig$m$}. That relation is itself generated
+from the certificate by \code{scripts/a357559\_contig\_gen.py}. The structure of the generated proof is as follows.
+\begin{itemize}[leftmargin=*]
+  \item \code{ValGlue.dvd\_of\_val\_le} reduces $T\mid cB$ to $\vp{T}\le\vp{c}+\vp{B}$ for all primes $p$.
+  \item For $p\le m$ or $p=5$, the class lemmas state exactly the inequality on a class $M=p^ew+r$. They are proved
+        by \code{omega} from three inputs: the exact valuations of the factors $M+i$; the chain identity (I$_j$),
+        read through multiplicativity of \code{padicValInt}; and the lower bound $p^\ell\mid X_j$.
+  \item The lower bound comes either from a polynomial congruence on refined classes, with an explicit quotient
+        polynomial checked by \code{ring}, or from a Lucas-type relation: \code{Apery.A\_modEq\_two} for $p=2$,
+        \code{Apery.two\_A\_modEq} for $p=5$, and recursive digits of \code{Apery.A\_lucas} for other odd $p$.
+  \item Primes $p>m$ are handled by one generic lemma.
+\end{itemize}
+The generated files compile with no \code{sorry} and only the standard axioms. For these $m$, soundness therefore
+rests on the Lean kernel and not on the argument of Proposition~\ref{prop:sound}. The generated proofs grow quickly
+with $m$: the module for $m=8$ has $8343$ lines, dominated by the polynomial congruence lemmas.
+
+\begin{remark}[Why this is not a proof for all $m$]
+Three inputs depend on $m$: the contiguity relation (found by linear algebra and certified by Gosper's method), the
+polynomial cofactors of the chain, and the small-prime case split, which grows with $m$ (every prime $p\le m$ needs
+classes modulo $p^2$ or $p^3$, and $p=2$ needs much finer classes). Section~\ref{sec:reflection} reduces the second
+input to the first, except for one base case.
+\end{remark}
+
+% ===========================================================================
+\section{Reflection and the origin of the chain identities}\label{sec:reflection}
+% ===========================================================================
+
+In this section $m$ is fixed, and we assume that a certificate of the standard form (Lemma~\ref{lem:telescoping})
+exists. Such certificates have been found and verified symbolically for $1\le m\le12$. All algebraic inputs below
+were checked by computer for $2\le m\le12$.
+
+\subsection{Setting}
+Let $\Phi(N,k)=\binom Nk^2\binom{N+k}k$. Define the companion moments $\Tm{m}{N}=\sum_kk^m\Phi(N,k)$. Recall the
+classical second representation $\Ap{N}=\sum_k\Phi(N,k)$ \cite{OEIS5258}. Extend $F(M,k)$ to all integers $M$ using
+generalised binomial coefficients $\binom xk=x(x-1)\cdots(x-k+1)/k!$. Write $F(M,k)=(-1)^{M+k}f_k(M)$ with
+$f_k\in\Q[M]$ of degree $3k$. The identities $(k+1)^3f_{k+1}(M)=(M-k)(M+k+1)^2f_k(M)$ and
+$(M+k)^2f_k(M-1)=M(M-k)f_k(M)$ hold for all large integers $M$, hence identically. The signs $(-1)^{M+k}$ account for
+the minus signs in \eqref{eq:ratios}. So the shift relations \eqref{eq:ratios}, cleared of denominators, hold for
+every integer $M$.
+
+The certificate gives $D,P,Q\in\Z[M]$ and $P_c\in\Z[M,k]$ satisfying \eqref{eq:cert} with
+$R=k^3P_c/(M+k)^2$, where $D=5\prod_{j=2}^m(M+j)$.
+
+\begin{lemma}\label{lem:refl1}
+For $N\ge0$ and $k\ge0$, $F(-1-N,k)=(-1)^{N+1}\Phi(N,k)$. In particular $F(-1-N,k)=0$ for $k>N$, and
+\[
+  \sum_{k=0}^Nk^mF(-1-N,k)=(-1)^{N+1}\Tm{m}{N},\qquad \sum_{k=0}^{N}F(-2-N,k)=(-1)^N\Big[\Ap{N+1}-\binom{2N+2}{N+1}\Big].
+\]
+\end{lemma}
+
+\begin{proof}
+We have $\binom{-1-N}k=(-1)^k\binom{N+k}k$, $\binom{k-1-N}k=(-1)^k\binom Nk$, and $(-1)^{-1-N+k}=(-1)^{N+1+k}$. This
+gives the formula for $F(-1-N,k)$. The last sum is the sum for $N+1$ truncated at $k=N$, so it misses the term
+$\Phi(N+1,N+1)=\binom{2N+2}{N+1}$.
+\end{proof}
+
+\begin{lemma}\label{lem:refl2}
+Under $n\mapsto-1-n$, the recurrence \eqref{eq:R} is invariant up to the signs of the outer terms. Consequently, for
+$\epsilon=\pm1$, the sequence defined by $a_n=\Ap{n}$ ($n\ge0$) and $a_{-1-n}=\epsilon(-1)^n\Ap{n}$ ($n\ge0$)
+satisfies \eqref{eq:R} for all $n\in\Z$. The naive extension $a_{-1-n}=\Ap{n}$ does not; it fails at $n=-1$.
+\end{lemma}
+
+\begin{proof}
+Since $r(-1-n)=r(n)$, substituting $a_{-1-n}=\epsilon(-1)^n\Ap{n}$ into \eqref{eq:R} at index $-1-n$ and dividing
+by $\epsilon(-1)^{n+1}$ gives \eqref{eq:R} at index $n$. At $n=0$ the recurrence reads $\Ap{1}=3\Ap{0}$. At $n=-1$ it
+reads $3a_{-1}+a_{-2}=0$, which holds since $a_{-1}=\epsilon$ and $a_{-2}=-3\epsilon$.
+\end{proof}
+
+Lemma~\ref{lem:refl1} realises the sign $\epsilon=-1$: $\Sm{0}{-1-N}=(-1)^{N+1}\Ap{N}$.
+
+\begin{lemma}[Pole identity]\label{lem:pole}
+The certificate forces $M\,P_c(M,-M)=2Q(M)$.
+\end{lemma}
+
+\begin{proof}
+$R(M,k+1)\nxt(M,k)=-(M-k)P_c(M,k+1)$ is a polynomial. Multiplying \eqref{eq:cert} by $(M+k)^2$ gives the polynomial
+identity
+\[
+  -(M-k)(M+k)^2P_c(M,k+1)-k^3P_c(M,k)=(M+k)^2\big(Dk^m-P\big)-QM(k-M).
+\]
+At $k=-M$ it reads $M^3P_c(M,-M)=2M^2Q(M)$.
+\end{proof}
+
+\begin{theorem}[Reflected contiguity relation]\label{thm:R}
+For all $N\ge0$,
+\[
+  D(-1-N)\,\Tm{m}{N}=P(-1-N)\,\Ap{N}-Q(-1-N)\,\Ap{N+1}.
+\]
+\end{theorem}
+
+\begin{proof}
+Put $M=-1-N$ and $G(k)=R(M,k)F(M,k)$. This is finite for $0\le k\le N$, since the pole of $R$ is at $k=N+1$. For
+$0\le k\le N-1$, multiplying \eqref{eq:cert} by $F(M,k)$ gives
+$G(k+1)-G(k)=\big(Dk^m-P\big)F(M,k)-QF(M-1,k)$. For $k=N$ use the polynomial form of the first term:
+\[
+  -(M-N)P_c(M,N+1)F(M,N)-G(N)=\big(DN^m-P\big)F(M,N)-QF(M-1,N),\qquad -(M-N)=2N+1.
+\]
+Summing over $0\le k\le N$ and using $G(0)=0$ gives
+\[
+  \sum_{k=0}^N\Big[\big(Dk^m-P\big)F(M,k)-QF(M-1,k)\Big]=(2N+1)P_c(-1-N,N+1)F(-1-N,N).
+\]
+By Lemma~\ref{lem:refl1} the left side is
+$(-1)^{N+1}\big[D\Tm{m}{N}-P\Ap{N}+Q\Ap{N+1}-Q\binom{2N+2}{N+1}\big]$, and the right side is
+$(-1)^{N+1}(2N+1)P_c(-1-N,N+1)\binom{2N}N$. By Lemma~\ref{lem:pole},
+$P_c(-1-N,N+1)=2Q(-1-N)/(-1-N)$. So the right side equals
+\[
+  -(-1)^{N+1}Q\,\frac{2(2N+1)}{N+1}\binom{2N}N=-(-1)^{N+1}Q\binom{2N+2}{N+1},
+\]
+which cancels the truncation term.
+\end{proof}
+
+\begin{remark}
+The relation of Theorem~\ref{thm:R} was first observed numerically. Under reflection the exponents of $M$ and $M+1$
+swap. For example,
+\[
+  5(M-1)(M-2)(M-3)\,\Tm{4}{M}=M(M+1)^3\big[(34M^3+28M^2+24M+9)\Ap{M}-3(M^3+2M^2+M+1)\Ap{M+1}\big].
+\]
+Numerically ($M<120$) the companion moments satisfy twin divisibilities, e.g.\ $M^3(M+1)^3\mid24\Tm{4}{M}$,
+$M^3(M+1)^2\mid6\Tm{3}{M}$, $M^3(M+1)^2\mid30\Tm{5}{M}$ and $M^2(M+1)^2\mid2\Tm{2}{M}$. We have not proved these.
+\end{remark}
+
+\begin{corollary}[Origin of the chain identities]\label{cor:C}
+Let $g=\gcd(P,Q)=M^a(M+1)^{b_0}$, $\Pt=P/g$, $\Qt=Q/g$ and $B=\Pt\Ap{M}+\Qt\Ap{M-1}$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For $2\le j\le m$: $\Pt(-j)\Ap{j-1}=\Qt(-j)\Ap{j}$.
+\item Define $ca_j,cb_j\in\Z[M]$ by $ca_1=(M+1)^2\Qt$, $cb_1=M^2\Pt-r(M)\Qt$, and
+      \[ ca_j=(M+j)^2cb_{j-1},\qquad cb_j=(M+j-1)^2ca_{j-1}-r(M+j-1)\,cb_{j-1}. \]
+      Assume the base case $(M+1)^2\mid cb_1$. Then for $2\le j\le m$ both $ca_j$ and $cb_j$ are divisible by
+      $(M+1)^2(M+2)\cdots(M+j)$. Equivalently, the chain identity (I$_j$) holds with polynomial cofactors:
+      \[ M^2(M+2)\cdots(M+j-1)\,B=(M+j)\,X_j,\qquad X_j=\frac{ca_j\Ap{M+j}+cb_j\Ap{M+j-1}}{(M+1)^2(M+2)\cdots(M+j)}. \]
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) $D(-j)=0$, so Theorem~\ref{thm:R} at $N=j-1$ gives $P(-j)\Ap{j-1}=Q(-j)\Ap{j}$. Divide by $g(-j)\ne0$.
+
+(2) Use the recurrence to eliminate $a_{M-1}$, then $a_M$, and so on. This gives, for any sequence $(a_n)$ satisfying
+\eqref{eq:R} at the indices $M,\dots,M+j-1$ and any integer $M$,
+\[
+  \Delta_j(M)\big(\Pt(M)a_M+\Qt(M)a_{M-1}\big)=ca_j(M)\,a_{M+j}+cb_j(M)\,a_{M+j-1},\qquad
+  \Delta_j=\prod_{t=0}^{j-1}(M+t)^2 .
+\]
+No division is involved: at each step $(M+t)^2a_{M+t-1}$ is replaced using \eqref{eq:R}. Evaluate at $M=-j$ with the
+extended sequence of Lemma~\ref{lem:refl2}. Then $a_{M+j}=a_0=1$, $a_{M+j-1}=a_{-1}=\epsilon$ and
+$\Delta_j(-j)\ne0$. The left side is $\Delta_j(-j)\,\epsilon(-1)^{j-1}\big[\Pt(-j)\Ap{j-1}-\Qt(-j)\Ap{j}\big]=0$ by
+(1). Hence $ca_j(-j)+\epsilon\,cb_j(-j)=0$. Since $ca_j(-j)=0$ trivially, $(M+j)\mid cb_j$.
+
+Now induct on $j$. By the recursion, $ca_j$ and $cb_j$ inherit divisibility by $(M+1)^2(M+2)\cdots(M+j-1)$ from
+step $j-1$; for $j=2$ this is the base case together with $(M+1)^2\mid ca_1$. Moreover $(M+j)\mid ca_j$ trivially
+and $(M+j)\mid cb_j$ as just shown. The linear factor $M+j$ is monic and coprime to the previous factors. So both
+cofactors are divisible by $(M+1)^2(M+2)\cdots(M+j)$ in $\Z[M]$.
+
+Dividing $\Delta_jB=ca_j\Ap{M+j}+cb_j\Ap{M+j-1}$ by $(M+1)^2(M+2)\cdots(M+j-1)$ gives the stated chain identity.
+\end{proof}
+
+Part~(1) has been verified for $m\le12$. It holds for $1\le j\le m$ and fails at $j=m+1,m+2$, as it should.
+
+\begin{remark}[What reflection does not explain]
+The base case $j=1$, i.e.\ $(M+1)^2\mid M^2\Pt-r(M)\Qt$ (equivalently $M^2B=(M+1)^2X_1$), is not covered.
+Numerically $\Pt(-1)=3\Qt(-1)$ for all $m\le12$ (part~(1) at $j=1$). But Theorem~\ref{thm:R} at $N=0$ gives no
+information here because $(M+1)\mid P,Q$, and the double root needs first-order information at $M=-1$. For each
+fixed $m$ the base case is verified by computer algebra.
+\end{remark}
+
+As a consequence, of the three $m$-dependent inputs of Section~\ref{sec:valuation}, the chain structure follows from
+the contiguity relation except for the base case. A uniform proof of Bala's conjectures~2--3 would still need the
+relation with $D_m=5\prod_{j=2}^m(M+j)$ for all $m$, and a uniform treatment of the small primes.
+
+% ===========================================================================
+\section{The prime cases $M=p-1$ and $M=p$}\label{sec:prime}
+% ===========================================================================
+
+Throughout this section $p\ge5$ is prime unless stated otherwise, and $H_k=\sum_{j\le k}1/j$. We write $B_j$ for the
+Bernoulli numbers, with $B_1^-=-\tfrac12$ and $B_1^+=+\tfrac12$ (and $B_j^{\pm}=B_j$ for $j\ge2$). By von
+Staudt--Clausen \cite{IrelandRosen}, the denominator of $B_r$ is $\prod_{(q-1)\mid r}q$. Hence all $B_r$ with
+$r\le p-2$ are $p$-integral. Put
+\[
+  \Sigma_j=\sum_{k=1}^{p-1}k^j,\qquad \Sigma'_j=\sum_{k=1}^{p-1}k^jH_{k-1}.
+\]
+
+\begin{lemma}\label{lem:sums}
+\textup{(a)} $\Sigma_0=p-1\equiv-1\pmod p$, and $\Sigma_j\equiv0\pmod p$ for $1\le j\le p-2$.
+
+\textup{(b)} For $1\le j\le p-2$: $\Sigma_j\equiv pB_j^-\pmod{p^2}$. In particular $\Sigma_j\equiv0\pmod{p^2}$ for odd
+$3\le j\le p-2$, and $\Sigma_1\equiv-p/2$.
+
+\textup{(c)} For $1\le j\le p-2$: $\Sigma'_j\equiv B_j^+\pmod p$. In particular $\Sigma'_j\equiv0$ for odd
+$3\le j\le p-2$, and $\Sigma'_1\equiv\tfrac12$.
+\end{lemma}
+
+\begin{proof}
+(a) is standard: use a primitive root.
+
+(b) By Faulhaber's formula,
+$\Sigma_j=\frac1{j+1}\sum_{r=0}^{j}\binom{j+1}rB_r^-p^{\,j+1-r}$. Here $p\nmid j+1$ and every $B_r^-$ is
+$p$-integral. So the terms with $r\le j-2$ are $\equiv0\pmod{p^3}$, the term $r=j-1$ is
+$\frac j2B^-_{j-1}p^2\equiv0\pmod{p^2}$, and the term $r=j$ is $B_j^-p$.
+
+(c) Write $\Sigma'_j=\sum_{i=1}^{p-1}\frac1i\sum_{k=i+1}^{p-1}k^j$. By (a),
+$\sum_{k=i+1}^{p-1}k^j\equiv-\sum_{k=1}^ik^j\pmod p$. Faulhaber's formula
+$\sum_{k=1}^ik^j=\frac1{j+1}\sum_{r=0}^j\binom{j+1}rB_r^+i^{\,j+1-r}$, whose coefficients are $p$-integral, gives
+$\Sigma'_j\equiv-\frac1{j+1}\sum_{r=0}^j\binom{j+1}rB_r^+\Sigma_{j-r}\pmod p$. By (a), only $r=j$ survives (as
+$0\le j-r\le p-2$), and $\Sigma_0\equiv-1$ gives $\Sigma'_j\equiv B_j^+$.
+\end{proof}
+
+\begin{lemma}[Expansions]\label{lem:expansions}
+Let $p$ be an odd prime. For $1\le k\le p-1$,
+\begin{align*}
+  F(p-1,k)&=\frac{p^2}{k^2}\,U_k, & U_k&=\prod_{j=1}^{k}\Big(1-\frac pj\Big)\prod_{j=1}^{k-1}\Big(1+\frac pj\Big)^2\in\Zp,\\
+  F(p,k)&=\frac pk\,V_k, & V_k&=\prod_{j=1}^{k-1}\Big(1-\frac pj\Big)\prod_{j=1}^{k}\Big(1+\frac pj\Big)^2\in\Zp,
+\end{align*}
+and
+\[
+  U_k\equiv1+p\Big(H_{k-1}-\frac1k\Big),\qquad V_k\equiv1+p\Big(H_{k-1}+\frac2k\Big)\pmod{p^2}.
+\]
+Moreover $F(p-1,0)=F(p,0)=1$, and for $p\ge5$, $F(p,p)=\binom{2p}p^2\equiv4\pmod{p^3}$ by Wolstenholme's theorem
+\cite{Wolstenholme}.
+\end{lemma}
+
+\begin{proof}
+For $M=p-1$: $\binom{p-1}k=(-1)^k\prod_{j\le k}(1-p/j)$, $\binom{p-1+k}k=\frac pk\prod_{j<k}(1+p/j)$ and
+$(-1)^{p-1+k}=(-1)^k$. For $M=p$: $\binom pk=\frac pk\binom{p-1}{k-1}=\frac pk(-1)^{k-1}\prod_{j<k}(1-p/j)$,
+$\binom{p+k}k=\prod_{j\le k}(1+p/j)$ and $(-1)^{p+k}(-1)^{k-1}=1$. The first-order terms are
+$-H_k+2H_{k-1}=H_{k-1}-1/k$ and $-H_{k-1}+2H_k=H_{k-1}+2/k$.
+\end{proof}
+
+\begin{theorem}[$M=p-1$]\label{thm:P1}
+Let $p\ge5$ be prime and $2\le m\le p$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item If $m\ge5$ is odd, then $\Sm{m}{p-1}\equiv0\pmod{p^4}$.
+\item If $m\ge4$ is even, then $\Sm{m}{p-1}\equiv2p^3B_{m-2}\pmod{p^4}$. Hence $\vp{\Sm{m}{p-1}}=3$ unless $p$
+      divides the numerator of $B_{m-2}$ (an irregular pair), in which case $p^4\mid\Sm{m}{p-1}$.
+\item $\Sm{3}{p-1}\equiv p^3\pmod{p^4}$ and $\Sm{2}{p-1}\equiv-p^2\pmod{p^3}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:expansions}, $\Sm{m}{p-1}=p^2\sum_{k=1}^{p-1}k^{m-2}U_k$. So with $j=m-2$ ($0\le j\le p-2$),
+\[
+  \frac{\Sm{m}{p-1}}{p^2}\equiv\Sigma_j+p\,(\Sigma'_j-\Sigma_{j-1})\pmod{p^2}\quad(j\ge1),\qquad
+  \frac{\Sm{2}{p-1}}{p^2}\equiv\Sigma_0\equiv-1\pmod p .
+\]
+For odd $m\ge5$, $j$ is odd with $3\le j\le p-2$. So $\Sigma_j\equiv0\pmod{p^2}$ and $\Sigma'_j\equiv0\pmod p$ by
+Lemma~\ref{lem:sums}(b),(c), and $\Sigma_{j-1}\equiv0\pmod p$ by (a), since $1\le j-1\le p-3$. For even $m\ge4$, $j$
+is even with $2\le j\le p-2$; then $\Sigma_j\equiv pB_j$, $\Sigma'_j\equiv B_j$ and $\Sigma_{j-1}\equiv0$, for a
+total of $2pB_j$. For $m=3$ we have $j=1$, and the total is $-\frac p2+p\big(\frac12+1\big)=p$.
+\end{proof}
+
+\begin{theorem}[$M=p$]\label{thm:P2}
+Let $p\ge5$ be prime and $2\le m<p$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item If $m\ge3$ is odd, then $\Sm{m}{p}\equiv2p^2B_{m-1}\pmod{p^3}$. Hence $\vp{\Sm{m}{p}}=2$ unless
+      $p\mid\num(B_{m-1})$.
+\item If $m\ge4$ is even, then $\Sm{m}{p}\equiv0\pmod{p^3}$.
+\item $\Sm{2}{p}\equiv2p^2\pmod{p^3}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+$\Sm{m}{p}=\sum_{k=1}^{p-1}k^m\frac pkV_k+p^m\binom{2p}p^2$, and $p^m\binom{2p}p^2\equiv4p^m\equiv0\pmod{p^3}$
+for $m\ge3$. With $j=m-1$ ($1\le j\le p-2$),
+$\Sm{m}{p}\equiv p\Sigma_j+p^2(\Sigma'_j+2\Sigma_{j-1})+4p^m\pmod{p^3}$. For odd $m\ge3$, $j$ is even and the total
+is $p\cdot pB_j+p^2(B_j+0)=2p^2B_j$. For even $m\ge4$, $j$ is odd with $j\ge3$, and all three sums vanish to the
+required order. For $m=2$ we have $j=1$, and the total is $p(-\frac p2)+p^2(\frac12-2)+4p^2=2p^2$.
+\end{proof}
+
+\begin{corollary}\label{cor:prime}
+Let $p=2n+1$ be any odd prime. \textup{(a)} For odd $m\ge5$, $p^4\mid C_m\Sm{m}{2n}$. \textup{(b)} For even $m\ge4$,
+$p^3\mid C_m\Sm{m}{2n}$, which is one factor more than Bala's $(2n+1)^2$.
+\end{corollary}
+
+\begin{proof}
+If $p>m$, Theorem~\ref{thm:P1} gives $p^4\mid\Sm{m}{p-1}$ for odd $m$ and $p^3\mid\Sm{m}{p-1}$ for even $m$
+($p\ge5$ is automatic from $p>m\ge4$). If $p\le m$, then $p\mid C_m$, so it suffices to show
+$\vp{\Sm{m}{p-1}}\ge3$ for odd $m$ and $\ge2$ for even $m$. By Lemma~\ref{lem:expansions}, which needs no
+restriction on the odd prime $p$, every term of $\Sm{m}{p-1}$ is divisible by $p^2$; this settles even $m$.
+Moreover $\Sm{m}{p-1}/p^2\equiv\Sigma_{m-2}\pmod p$, as $U_k\equiv1$. For odd $m$ the exponent $m-2$ is odd, hence
+not a multiple of the even number $p-1$. So $\Sigma_{m-2}\equiv0\pmod p$ by the primitive-root argument, which is
+valid for every exponent $j\ge1$ with $(p-1)\nmid j$. For $p=3$ one can also check directly that
+$\Sm{m}{2}=18(2^{m+1}-1)$.
+\end{proof}
+
+\begin{remark}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=*]
+\item Bala's conjecture~3 (odd $m\ge5$): the factor $(2n+1)^4$ holds whenever $2n+1$ is a prime $p\ge m$, without
+      the constant $C_m$. Bala's conjecture~2 (even $m\ge4$): the factor $(2n+1)^2$ holds, with the sharp
+      $(2n+1)^3$, whenever $2n+1$ is a prime $p\ge m$.
+\item Small primes. If $p\le m$ and $(p-1)\mid(m-2)$, with $m$ even, then $\Sigma_{m-2}\equiv-1\pmod p$ and
+      $\vp{\Sm{m}{p-1}}=2$. These are exactly the obstructing primes seen numerically, i.e.\ the primes in the
+      denominator of $B_{m-2}$. Likewise, for $M=p$ and odd $m$ the obstructing primes satisfy $(p-1)\mid(m-1)$;
+      they form the denominator of $B_{m-1}$.
+\item Irregular primes give one extra factor. This was checked exactly ($\vp{\Sm{m}{p-1}}=4$) for
+      $(p,m)=(37,34),(59,46),(101,70),(103,26),(691,14)$, and $\vp{\Sm{m}{p-1}}=3$ for the regular pair $(37,36)$.
+\item All congruences of Theorems~\ref{thm:P1} and~\ref{thm:P2} were also checked numerically for $5\le p<80$ and
+      $m\le15$, and Corollary~\ref{cor:prime} for $m\le29$, $p<60$. In the case $p\le m$ the bound is attained.
+\end{enumerate}
+\end{remark}
+
+Theorems~\ref{thm:P1}--\ref{thm:P2} do not cover composite $M+1$ or $M$, in particular prime powers and $M=2n$ with
+$2n+1$ composite. There the per-$m$ method of Sections~\ref{sec:m2}--\ref{sec:valuation} is the only complete method
+we have. A uniform statement for all $M$ would need a Lucas-type decomposition of the sums, as in the proof of
+Lemma~\ref{lem:lucas}, combined with the expansions above.
+
+% ===========================================================================
+\section{The uniform conjecture and open problems}\label{sec:open}
+% ===========================================================================
+
+\subsection{The uniform sharp form}
+We computed the exponent profile of $\Sm{m}{M}$ for $2\le m\le21$, $M\le240$ and all primes $p<40$. It suggests the
+following statement. Here $\Ce{m}$ and $\Co{m}$ are as in the introduction.
+
+\begin{conjecture}\label{conj:uniform}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item For even $m\ge4$ and all $M\ge1$: $M^3(M+1)^3\mid 8\,\Ce{m}\,\Sm{m}{M}$.
+\item For odd $m\ge5$ and all $M\ge1$: $M^2(M+1)^4\mid 8\,\Co{m}\,\Sm{m}{M}$.
+\item \textup{(The power of $2$.)} Call the $2$-adic deficit the least power of $2$ that must be included in the
+      constant. For even $m$ it is $2^3$ when $M$ is even and $2^1$ when $M$ is odd. For odd $m$ it is $2^1$ when $M$
+      is even and $2^3$ when $M$ is odd. In particular, for odd $m$ and even $M$,
+      $M^2(M+1)^4\mid 2\,\Co{m}\,\Sm{m}{M}$.
+\end{enumerate}
+\end{conjecture}
+
+Moreover, numerically the prime $3$ drops out of the $(M+1)$-part exactly when $3\mid m-2$ (odd $m$). For $M=2n$,
+part~(a) gives $n^3(2n+1)^3\mid\Ce{m}\Sm{m}{2n}$, and part~(c) gives $2n^2(2n+1)^4\mid\Co{m}\Sm{m}{2n}$. Since every
+prime in $\Ce{m}$ or $\Co{m}$ is at most $m$, $\Ce{m}$ and $\Co{m}$ divide $C_m$. So Conjecture~\ref{conj:uniform}
+implies Bala's conjectures~2 and~3, with the extra factor $2n+1$ in conjecture~2 and smaller constants.
+
+Theorem~A proves Conjecture~\ref{conj:uniform}(a),(b) for $4\le m\le11$, and part~(c) for $m=5,7,9,11$. The constants
+match exactly: $24=8\cdot3$ ($\Ce4=3$), $120=8\cdot15$ ($\Co5=15$), and so on up to $1320=8\cdot165$ ($\Co{11}=165$).
+The obstructing odd primes are the von Staudt--Clausen primes of $B_{m-2}$, resp.\ $B_{m-1}$ and $B_{m-3}$.
+Theorems~\ref{thm:P1} and~\ref{thm:P2} prove this mechanism for $M=p-1$ and $M=p$. Heuristically, for $p\mid M$ the
+expansion $\binom Mk\approx\frac Mk(-1)^{k-1}$ turns $\Sm{m}{M}/M$ into a power sum $\sum_{k<p}k^{m-1}$ modulo $p$.
+That sum vanishes unless $(p-1)\mid(m-1)$.
+
+\subsection{Open problems}
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=*]
+\item \emph{The contiguity relation for all $m$.} Prove that for every $m\ge2$ there is a relation
+      $D_m\Sm{m}{M}=P_m\Ap{M}+Q_m\Ap{M-1}$ with $D_m=5\prod_{j=2}^m(M+j)$, with $\gcd(P_m,Q_m)=M^3(M+1)$ for even
+      $m\ge4$ and $M^2(M+1)^2$ for odd $m\ge5$, and with a certificate $k^3P_c/(M+k)^2$. By
+      Theorem~\ref{thm:R}, $P_m/Q_m$ interpolates the Ap\'ery ratios $\Ap{N+1}/\Ap{N}$ at the zeros $N=1,\dots,m-1$
+      of $D_m(-1-N)$. This might allow the relation to be constructed directly rather than found by linear algebra.
+\item \emph{The base case of the chain.} Explain $(M+1)^2\mid M^2\Pt-r(M)\Qt$ for all $m$
+      (Section~\ref{sec:reflection}).
+\item \emph{Uniform small-prime facts.} The proofs for $m\ge5$ need congruences between consecutive Ap\'ery
+      numbers modulo prime powers, such as (F25). The Lucas congruence supplies these only to first order. A
+      uniform treatment of the primes $p\le m$ appears to be the main obstacle.
+\item \emph{The case $m=12$.} Numerically the sharp form is $M^3(M+1)^3\mid264\,\Sm{12}{M}$, with
+      $264=8\Ce{12}=8\cdot3\cdot11$. With valuation cap $E=e+4$, the method of Section~\ref{sec:valuation} settles
+      every residue class except one, $M\equiv2036\pmod{2^{11}}$ at $p=2$. So the case $m=12$ is not established
+      here.
+\item \emph{Sharpness for $m=2$.} Prove that $\Sm{2}{M}\equiv M^2/2\pmod{M^2}$ exactly when $M\equiv2\pmod4$.
+\item \emph{Companion moments.} Prove the twin divisibilities for $\Tm{m}{N}$ observed after Theorem~\ref{thm:R}.
+\end{enumerate}
+
+\subsection{An observation on leading coefficients}
+
+\begin{observation}\label{obs:fib}
+Normalise the contiguity relation by $\lc(D_m)=5$. Then for every $1\le m\le8$, $\lc(P_m)=F_{m+5}$ and
+$\lc(Q_m)=F_m$, where $F_k$ are the Fibonacci numbers. The values are $8,13,21,34,55,89,144,233$ and
+$1,1,2,3,5,8,13,21$.
+\end{observation}
+
+The following explanation is heuristic. The characteristic roots of \eqref{eq:R} are $\varphi^5$ and $-\varphi^{-5}$,
+since $11=L_5$ and $x^2-11x-1$ has these roots; here $\varphi$ is the golden ratio. So
+$\Ap{M-1}/\Ap{M}\to\varphi^{-5}$, and to leading order the relation reads
+$5\,\Sm{m}{M}\approx M^m\big(\lc(P_m)+\lc(Q_m)\varphi^{-5}\big)\Ap{M}$. The Binet identity
+$F_{m+5}+F_m\varphi^{-5}=5\varphi^m$ shows that the observed values are consistent with $\Sm{m}{M}/\Ap{M}\sim(\varphi
+M)^m$. For $m=3$ this agrees with Kotesovec's asymptotic $\Sm{3}{n}\sim n^2\varphi^{5n+11/2}/(2\pi5^{1/4})$ recorded
+in \cite{OEIS3559}. Conversely, since $\varphi^{-5}$ is irrational, $a+b\varphi^{-5}=5\varphi^m$ has the unique
+rational solution $(a,b)=(F_{m+5},F_m)$. So the Fibonacci form follows from the asymptotic
+$\Sm{m}{M}/\Ap{M}\sim(\varphi M)^m$, given $\lc(D_m)=5$ and the degrees. We have not proved that asymptotic.
+
+% ===========================================================================
+\begin{thebibliography}{99}
+% ===========================================================================
+
+\bibitem{Apery}
+R.~Ap\'ery,
+\emph{Irrationalit\'e de $\zeta(2)$ et $\zeta(3)$},
+Ast\'erisque \textbf{61} (1979), 11--13.
+
+\bibitem{Beukers}
+F.~Beukers,
+\emph{A note on the irrationality of $\zeta(2)$ and $\zeta(3)$},
+Bull. London Math. Soc. \textbf{11} (1979), 268--272.
+
+\bibitem{Gessel}
+I.~Gessel,
+\emph{Some congruences for Ap\'ery numbers},
+J. Number Theory \textbf{14} (1982), 362--368.
+
+\bibitem{IrelandRosen}
+K.~Ireland and M.~Rosen,
+\emph{A Classical Introduction to Modern Number Theory}, 2nd ed.,
+Graduate Texts in Mathematics \textbf{84}, Springer, 1990.
+
+\bibitem{Lucas}
+\'E.~Lucas,
+\emph{Th\'eorie des fonctions num\'eriques simplement p\'eriodiques},
+Amer. J. Math. \textbf{1} (1878).
+
+\bibitem{MalikStraub}
+A.~Malik and A.~Straub,
+\emph{Divisibility properties of sporadic Ap\'ery-like numbers},
+Res. Number Theory \textbf{2} (2016).
+
+\bibitem{Mathlib}
+The mathlib Community,
+\emph{The Lean mathematical library},
+in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020).
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean 4 theorem prover and programming language},
+in: Automated Deduction -- CADE 28, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021.
+
+\bibitem{OEIS3559}
+OEIS Foundation Inc.,
+\emph{The On-Line Encyclopedia of Integer Sequences}, entry A357559 (P.~Bala, October 2022),
+\url{https://oeis.org/A357559}.
+
+\bibitem{OEIS5258}
+OEIS Foundation Inc.,
+\emph{The On-Line Encyclopedia of Integer Sequences}, entry A005258 (Ap\'ery numbers),
+\url{https://oeis.org/A005258}.
+
+\bibitem{PWZ}
+M.~Petkov\v{s}ek, H.~S.~Wilf and D.~Zeilberger,
+\emph{$A=B$},
+A K Peters, Wellesley, MA, 1996.
+
+\bibitem{Straub}
+A.~Straub,
+\emph{Multivariate Ap\'ery numbers and supercongruences of rational functions},
+arXiv:1401.0854 [math.NT] (2014).
+
+\bibitem{Wolstenholme}
+J.~Wolstenholme,
+\emph{On certain properties of prime numbers},
+Quart. J. Pure Appl. Math. \textbf{5} (1862), 35--39.
+
+\end{thebibliography}
+
+\end{document}

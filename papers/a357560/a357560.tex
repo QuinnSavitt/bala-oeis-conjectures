@@ -1,0 +1,491 @@
+\documentclass[11pt]{amsart}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\num}{num}
+
+\begin{document}
+
+\title[Negative moments of the Ap\'ery numbers modulo $p^4$]{Negative moments of the Ap\'ery numbers modulo $p^4$:\\ proof of conjectures of Bala (OEIS A357560, A357561)}
+
+\author{Quinn Savitt}
+\email{quinnsavitt@gmail.com}
+
+\subjclass[2020]{11A07, 11B65, 11B68}
+\keywords{Ap\'ery numbers, supercongruences, harmonic sums, Bernoulli numbers}
+
+\begin{abstract}
+For $m\ge1$ let
+$S_{-m}(n)=\sum_{k=1}^{n}(-1)^{n+k}k^{-m}\binom nk\binom{n+k}k^2$.
+P.~Bala conjectured (OEIS A357560, A357561) that $S_{-m}(p-1)\equiv0\pmod{p^4}$
+for odd $m$ and all primes $p>m+4$, that $S_{-m}(p-1)\equiv0\pmod{p^3}$ for even
+$m$ and all primes $p>m+3$, and that the numerators of $S_{-1}(p-1)$ and
+$S_{-3}(p-1)$ are divisible by $p^4$ for explicitly described sets of primes. We
+prove all of these conjectures. More precisely, for every prime $p>m+4$ we show
+that $S_{-m}(p-1)\equiv0\pmod{p^4}$ if $m$ is odd, and
+\[
+S_{-m}(p-1)\equiv\frac{2m+5}{m+3}\,p^3\,B_{p-3-m}\pmod{p^4}
+\]
+if $m$ is even, where $B_j$ denotes the $j$-th Bernoulli number. In particular,
+for even $m$ one has $p^4\mid S_{-m}(p-1)$ if and only if $p$ divides
+$(2m+5)B_{p-3-m}$. The proof expands the summands at $n=p-1$ $p$-adically in
+harmonic sums and applies classical congruences for sums of inverse powers.
+\end{abstract}
+
+\maketitle
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+%======================================================================
+
+\subsection{Definitions and conventions}
+For integers $n\ge0$ and $0\le k\le n$ put
+\[
+F(n,k)=(-1)^{n+k}\binom nk\binom{n+k}k^2 .
+\]
+The sums $A_n=\sum_{k=0}^{n}F(n,k)$ are the Ap\'ery numbers
+$1,3,19,147,\dots$ (OEIS A005258~\cite{OEIS-A005258}). For an integer $m\ge1$ we
+consider the \emph{negative moments}
+\begin{equation}\label{eq:Sdef}
+S_{-m}(n)=\sum_{k=1}^{n}\frac{F(n,k)}{k^{m}}
+=\sum_{k=1}^{n}(-1)^{n+k}\frac{1}{k^{m}}\binom nk\binom{n+k}k^2\in\Q .
+\end{equation}
+OEIS A357560~\cite{OEIS-A357560} is the sequence of numerators of $S_{-1}(n)$ and
+OEIS A357561~\cite{OEIS-A357561} is the sequence of numerators of $S_{-3}(n)$;
+both entries are due to P.~Bala (October 2022).
+
+Throughout, $p$ denotes a prime, $\Z_p$ the ring of $p$-adic integers and $v_p$
+the $p$-adic valuation. Congruences between rational numbers are understood
+$p$-adically: for $x,y\in\Q$ and $r\in\Z$, $x\equiv y\pmod{p^r}$ means
+$v_p(x-y)\ge r$. All sums below with $n=p-1$ have denominators prime to $p$,
+since every index $k$ satisfies $1\le k\le p-1$; in particular
+$S_{-m}(p-1)\in\Q\cap\Z_p$.
+
+\subsection{Bala's conjectures}
+In the OEIS entries the sum \eqref{eq:Sdef} is written $S_m(n)$ (with the weight
+$1/k^m$); in the quotations below Bala's $S_m$ is therefore our $S_{-m}$, and
+$a(n)$ is the numerator of $S_{-1}(n)$ in A357560 and of $S_{-3}(n)$ in A357561.
+
+\begin{conjecture}[Bala~\cite{OEIS-A357560,OEIS-A357561}]\label{conj:bala}
+\leavevmode
+\begin{enumerate}[label=\textup{(C\arabic*)}, leftmargin=*]
+\item\label{C1} \textup{(A357560, comments.)}
+  ``\texttt{for even m >= 2, S\_m(p-1) == 0 (mod p\textasciicircum 3) for all primes p > m + 3}''.
+  That is: for even $m\ge2$, $S_{-m}(p-1)\equiv0\pmod{p^3}$ for all primes $p>m+3$.
+\item\label{C2} \textup{(A357560 and A357561, comments.)}
+  ``\texttt{for odd m >= 1, S\_m(p-1) == 0 (mod p\textasciicircum 4) for all primes p > m + 4}''
+  \textup{(A357560)}, and
+  ``\texttt{Conjecture: for odd m >= 1, S\_m(p-1) == 0 (mod p\textasciicircum 4) for all primes p > m+4}''
+  \textup{(A357561)}.
+  That is: for odd $m\ge1$, $S_{-m}(p-1)\equiv0\pmod{p^4}$ for all primes $p>m+4$.
+\item\label{C3} \textup{(A357560, formula.)}
+  ``\texttt{Conjecture: a(p-1) == 0 (mod p\textasciicircum 4) for all primes p >= 7 (checked up to p = 499)}''.
+\item\label{C4} \textup{(A357561, formula.)}
+  ``\texttt{Conjecture: a(p-1) == 0 (mod p\textasciicircum 4) for p = 5 and all primes p >= 11 (checked up to p = 499)}''.
+\end{enumerate}
+\end{conjecture}
+
+\subsection{Results}
+Let $B_j$ denote the Bernoulli numbers. Our main result determines
+$S_{-m}(p-1)$ modulo $p^4$ for all primes $p>m+4$.
+
+\begin{theorem}\label{thm:main}
+Let $m\ge1$ be an integer and let $p$ be a prime with $p>m+4$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item\label{thm:main:odd} If $m$ is odd, then $S_{-m}(p-1)\equiv0\pmod{p^4}$.
+\item\label{thm:main:even} If $m$ is even, then
+\[
+S_{-m}(p-1)\equiv\frac{2m+5}{m+3}\,p^3\,B_{p-3-m}\pmod{p^4}.
+\]
+\end{enumerate}
+\end{theorem}
+
+Here, for even $m$ and $p>m+4$, the index $p-3-m$ is even with
+$2\le p-3-m\le p-5$, so $B_{p-3-m}$ is $p$-integral by the theorem of von
+Staudt--Clausen, and $(2m+5)/(m+3)$ is $p$-integral because $p>m+3$.
+
+\begin{corollary}\label{cor:bala}
+Conjecture~\textup{\ref{conj:bala}} holds in full: each of
+\ref{C1}--\ref{C4} is true.
+\end{corollary}
+
+Table~\ref{tab:summary} records which case of Theorem~\ref{thm:main} gives which
+part of the conjecture.
+
+\begin{table}[ht]
+\centering
+\caption{Bala's conjectures and the corresponding cases of
+Theorem~\ref{thm:main}.}\label{tab:summary}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Conjecture & $m$ & Primes & Source \\
+\midrule
+\ref{C1} & even, $m\ge2$ & $p>m+3$ (equivalently $p>m+4$) & Theorem~\ref{thm:main}\ref{thm:main:even} \\
+\ref{C2} & odd, $m\ge1$ & $p>m+4$ & Theorem~\ref{thm:main}\ref{thm:main:odd} \\
+\ref{C3} & $m=1$ & $p\ge7$ & Theorem~\ref{thm:main}\ref{thm:main:odd} \\
+\ref{C4} & $m=3$ & $p\ge11$ & Theorem~\ref{thm:main}\ref{thm:main:odd} \\
+\ref{C4} & $m=3$ & $p=5$ & finite computation: $v_5(S_{-3}(4))=6$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For even $m$ the theorem also identifies the exceptional primes at which
+$S_{-m}(p-1)$ is divisible by one more power of $p$ than Bala's conjecture
+predicts.
+
+\begin{corollary}\label{cor:exceptional}
+Let $m\ge2$ be even and let $p>m+4$ be prime. Then
+$v_p\bigl(S_{-m}(p-1)\bigr)\ge3$, and
+\[
+v_p\bigl(S_{-m}(p-1)\bigr)\ge4
+\iff
+p\mid(2m+5)\,\num\bigl(B_{p-3-m}\bigr).
+\]
+Since $p>m+4$, the condition $p\mid 2m+5$ holds only for $p=2m+5$, and
+$p\mid\num(B_{p-3-m})$ means that $(p,\,p-3-m)$ is an irregular pair in the
+sense of Kummer.
+\end{corollary}
+
+Both kinds of exceptional prime occur: for $(p,m)=(13,4)$ and $(17,6)$ one has
+$p=2m+5$, and for $(p,m)=(37,2)$ one has $37\mid B_{32}$; in each of these cases
+$v_p(S_{-m}(p-1))=4$. See Remark~\ref{rem:numerics}.
+
+\subsection{Context}
+The proof of Theorem~\ref{thm:main} is short: by an explicit $p$-adic expansion
+(Lemma~\ref{lem:expansion}) every summand of $S_{-m}(p-1)$ is $p^2$ times a
+$p$-adic unit whose first-order term is a harmonic sum, and the resulting power
+sums and harmonic-weighted power sums with negative exponents are evaluated by
+classical congruences of Glaisher type (Lemma~\ref{lem:inverse}). The same
+mechanism, an expansion of the summands at $n=p-1$ in harmonic sums followed by
+congruences for inverse power sums, was used in 2026 for the sister family
+OEIS A357513~\cite{OEIS-A357513}, also due to Bala, in which the summands are
+$k^{-(2m+1)}\binom nk^2\binom{n+k}k^2$ (unsigned, with both binomial coefficients
+squared, so that the case of weight $k^0$ gives the Ap\'ery numbers A005259).
+For that family, the base case was proved by AlphaProof (formalized by Firsching~\cite{Firsching}, January 2026); Chen, Wang and Feng~\cite{CWF} proved the analogous
+$p^4$-divisibility of the numerators at $n=p-1$ for all primes $p>2m+6$, with a
+Lean~4 verification, and Kutal~\cite{Kutal} gave a proof formalised in Lean~4
+and Mathlib of a generalised form of the conjecture for all integers $m$,
+including an exact description of the exceptional primes. We make no claim of
+methodological novelty; the purpose of this note is to record that the same
+method settles Bala's conjectures on A357560 and A357561, for which the OEIS
+entries record no proof. The only reference listed in those entries is
+Straub~\cite{Straub}.
+
+\subsection{Organisation}
+Section~\ref{sec:sums} collects the congruences for power sums and harmonic sums
+that we need. Section~\ref{sec:expansion} gives the expansion of $F(p-1,k)$
+modulo $p^4$. Theorem~\ref{thm:main} is proved in Section~\ref{sec:proof} and
+the corollaries in Section~\ref{sec:corollaries}. Section~\ref{sec:remarks}
+contains remarks, including a description of the numerical verification.
+
+%======================================================================
+\section{Power sums and harmonic sums}\label{sec:sums}
+%======================================================================
+
+Throughout this section $p\ge5$ is prime. Write $H_k=\sum_{j=1}^{k}1/j$ (so
+$H_0=0$) and $H^{(b)}_k=\sum_{j=1}^{k}j^{-b}$. We use the Bernoulli numbers in
+both normalisations $B_1^-=-\tfrac12$ and $B_1^+=+\tfrac12$, with
+$B_j^\pm=B_j$ for $j\ne1$. By the theorem of von Staudt--Clausen the denominator
+of $B_r$ ($r\ge2$ even) is $\prod_{(q-1)\mid r}q$; since $(p-1)\nmid r$ for
+$0<r\le p-2$, all $B_r^\pm$ with $0\le r\le p-2$ are $p$-integral.
+
+For every integer $j$ (positive, zero or negative) define
+\[
+\Sigma_j=\sum_{k=1}^{p-1}k^{j},\qquad
+\Sigma'_j=\sum_{k=1}^{p-1}k^{j}H_{k-1}.
+\]
+Both lie in $\Q\cap\Z_p$, because $k\le p-1$ and $H_{k-1}$ only involves
+denominators at most $p-2$. Note that $\Sigma_{-b}=H^{(b)}_{p-1}$.
+
+\begin{lemma}[positive exponents]\label{lem:positive}
+\leavevmode
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item\label{lem:positive:a} $\Sigma_0=p-1\equiv-1\pmod p$, and
+  $\Sigma_j\equiv0\pmod p$ for $1\le j\le p-2$.
+\item\label{lem:positive:b} For $1\le j\le p-2$ one has
+  $\Sigma'_j\equiv B_j^+\pmod p$. In particular $\Sigma'_j\equiv0\pmod p$ for
+  odd $j$ with $3\le j\le p-2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{lem:positive:a} This is standard: if $g$ is a primitive root modulo $p$,
+then $k\mapsto gk$ permutes the nonzero residues modulo $p$, so
+$(g^j-1)\Sigma_j\equiv0\pmod p$, and $g^j\not\equiv1\pmod p$ for
+$1\le j\le p-2$.
+
+\ref{lem:positive:b} Interchanging the order of summation,
+\[
+\Sigma'_j=\sum_{i=1}^{p-1}\frac1i\sum_{k=i+1}^{p-1}k^{j},
+\qquad
+\sum_{k=i+1}^{p-1}k^j=\Sigma_j-\sum_{k=1}^{i}k^j\equiv-\sum_{k=1}^{i}k^j\pmod p
+\]
+by \ref{lem:positive:a}. By Faulhaber's formula,
+\[
+\sum_{k=1}^{i}k^j=\frac1{j+1}\sum_{r=0}^{j}\binom{j+1}{r}B_r^+\,i^{\,j+1-r},
+\]
+and the coefficients are $p$-integral, since $p\nmid j+1$ and every $B_r^+$ with
+$r\le j\le p-2$ is $p$-integral. Hence
+\[
+\Sigma'_j\equiv-\frac1{j+1}\sum_{r=0}^{j}\binom{j+1}{r}B_r^+\,\Sigma_{j-r}\pmod p .
+\]
+For $r<j$ we have $1\le j-r\le p-2$, so $\Sigma_{j-r}\equiv0\pmod p$ by
+\ref{lem:positive:a}; only $r=j$ survives, and with $\Sigma_0\equiv-1$ it gives
+$\Sigma'_j\equiv-\frac{1}{j+1}(j+1)B_j^+(-1)=B_j^+$. The last assertion follows
+since $B_j=0$ for odd $j\ge3$.
+\end{proof}
+
+\begin{lemma}[negative exponents]\label{lem:inverse}
+Let $1\le b\le p-2$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item\label{lem:inverse:a} $\Sigma_{-b}\equiv0\pmod p$.
+\item\label{lem:inverse:b} Suppose $p>b+2$. If $b$ is odd, then
+  $\Sigma_{-b}\equiv0\pmod{p^2}$. If $b$ is even, then
+  \[
+  \Sigma_{-b}\equiv\frac{b}{b+1}\,p\,B_{p-1-b}\pmod{p^2}.
+  \]
+\item\label{lem:inverse:c} If $b\le p-3$, then
+  $\Sigma'_{-b}\equiv B_{p-1-b}\pmod p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\ref{lem:inverse:a} By Fermat's little theorem $k^{-b}\equiv k^{p-1-b}\pmod p$
+for $1\le k\le p-1$, and $1\le p-1-b\le p-2$; hence
+$\Sigma_{-b}\equiv\Sigma_{p-1-b}\equiv0\pmod p$ by
+Lemma~\ref{lem:positive}\ref{lem:positive:a}.
+
+\ref{lem:inverse:b} This is the classical congruence for
+$H^{(b)}_{p-1}=\sum_{k=1}^{p-1}k^{-b}$ modulo $p^2$, due to
+Glaisher~\cite{Glaisher}; in modern form see Z.-H.~Sun~\cite[Theorem~5.1]{Sun2000}
+or Zhao~\cite{Zhao2007}. The case of odd $b$ is the generalised Wolstenholme
+congruence.
+
+\ref{lem:inverse:c} Again by Fermat, $\Sigma'_{-b}\equiv\Sigma'_{p-1-b}\pmod p$,
+termwise, because $H_{k-1}\in\Z_p$. Since $b\le p-3$ we have
+$2\le p-1-b\le p-2$, so Lemma~\ref{lem:positive}\ref{lem:positive:b} gives
+$\Sigma'_{p-1-b}\equiv B^+_{p-1-b}=B_{p-1-b}\pmod p$, the last equality because
+$p-1-b\ge2$.
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:inverse}\ref{lem:inverse:c} agrees with Zhao's evaluation of the
+multiple harmonic sum $H(1,b;p-1)\equiv(-1)^bB_{p-1-b}\pmod p$
+\cite{Zhao2008}, since $B_{p-1-b}=0$ for odd $b\le p-4$.
+\end{remark}
+
+%======================================================================
+\section{\texorpdfstring{The expansion at $n=p-1$}{The expansion at n=p-1}}\label{sec:expansion}
+%======================================================================
+
+\begin{lemma}\label{lem:expansion}
+Let $p\ge5$ be prime and $1\le k\le p-1$. Then
+\[
+F(p-1,k)=\frac{p^2}{k^2}\,U_k,\qquad
+U_k=\prod_{j=1}^{k}\Bigl(1-\frac pj\Bigr)\prod_{j=1}^{k-1}\Bigl(1+\frac pj\Bigr)^{2},
+\]
+with $U_k\in\Z_p$ and
+\[
+U_k\equiv1+p\Bigl(H_{k-1}-\frac1k\Bigr)\pmod{p^2}.
+\]
+\end{lemma}
+
+\begin{proof}
+We have
+\[
+\binom{p-1}{k}=\prod_{j=1}^{k}\frac{p-j}{j}=(-1)^k\prod_{j=1}^{k}\Bigl(1-\frac pj\Bigr),
+\qquad
+\binom{p-1+k}{k}=\prod_{j=1}^{k}\frac{p-1+j}{j}=\frac pk\prod_{j=1}^{k-1}\Bigl(1+\frac pj\Bigr),
+\]
+and $(-1)^{p-1+k}=(-1)^k$ because $p$ is odd. Multiplying,
+$F(p-1,k)=(-1)^k\cdot(-1)^k\prod_{j\le k}(1-p/j)\cdot(p/k)^2\prod_{j<k}(1+p/j)^2
+=(p^2/k^2)\,U_k$.
+Each factor $1\pm p/j$ with $1\le j\le p-1$ lies in $1+p\Z_p$, so $U_k\in\Z_p$,
+and modulo $p^2$ the product is $1$ plus $p$ times the sum of the first-order
+coefficients, namely $-H_k+2H_{k-1}=H_{k-1}-\frac1k$.
+\end{proof}
+
+%======================================================================
+\section{\texorpdfstring{Proof of Theorem~\ref{thm:main}}{Proof of the main theorem}}\label{sec:proof}
+%======================================================================
+
+Let $m\ge1$ and let $p>m+4$ be prime; in particular $p\ge7$. By
+Lemma~\ref{lem:expansion},
+\[
+S_{-m}(p-1)=\sum_{k=1}^{p-1}k^{-m}F(p-1,k)=p^2\sum_{k=1}^{p-1}k^{-m-2}\,U_k .
+\]
+Put $b=m+2$. Since $k^{-b}\in\Z_p$ for $1\le k\le p-1$, the error term of order
+$p^2$ in the congruence for $U_k$ contributes nothing modulo $p^2$, and we obtain
+\begin{equation}\label{eq:key}
+\frac{S_{-m}(p-1)}{p^2}\equiv\Sigma_{-b}+p\bigl(\Sigma'_{-b}-\Sigma_{-b-1}\bigr)\pmod{p^2}.
+\end{equation}
+The hypothesis $p>m+4=b+2$ gives $b\le p-3$ and $b+1\le p-2$. Hence
+Lemma~\ref{lem:inverse} applies to $\Sigma_{-b}$ (parts \ref{lem:inverse:a} and
+\ref{lem:inverse:b}) and to $\Sigma'_{-b}$ (part \ref{lem:inverse:c}), and part
+\ref{lem:inverse:a} applies to $\Sigma_{-b-1}$, so that
+$\Sigma_{-b-1}\equiv0\pmod p$.
+
+\emph{Case $m$ odd.} Then $b$ is odd, and
+$\Sigma_{-b}\equiv0\pmod{p^2}$ by Lemma~\ref{lem:inverse}\ref{lem:inverse:b}.
+Since $p$ and $m$ are odd and $p>m+4$, we have $p\ge m+6$, so $p-1-b=p-3-m$ is
+odd and at least $3$; hence
+$\Sigma'_{-b}\equiv B_{p-1-b}=0\pmod p$ by
+Lemma~\ref{lem:inverse}\ref{lem:inverse:c}. Together with
+$\Sigma_{-b-1}\equiv0\pmod p$, the right-hand side of \eqref{eq:key} vanishes
+modulo $p^2$, that is, $S_{-m}(p-1)\equiv0\pmod{p^4}$.
+
+\emph{Case $m$ even.} Then $b$ is even, and Lemma~\ref{lem:inverse} gives
+$\Sigma_{-b}\equiv\frac{b}{b+1}\,p\,B_{p-1-b}\pmod{p^2}$,
+$\Sigma'_{-b}\equiv B_{p-1-b}\pmod p$ and $\Sigma_{-b-1}\equiv0\pmod p$.
+Substituting into \eqref{eq:key} and multiplying by $p^2$,
+\[
+S_{-m}(p-1)\equiv p^3B_{p-1-b}\Bigl(\frac{b}{b+1}+1\Bigr)
+=\frac{2b+1}{b+1}\,p^3\,B_{p-1-b}\pmod{p^4}.
+\]
+Since $2b+1=2m+5$, $b+1=m+3$ and $p-1-b=p-3-m$, this is the assertion.
+\qed
+
+%======================================================================
+\section{Proofs of the corollaries}\label{sec:corollaries}
+%======================================================================
+
+\begin{proof}[Proof of Corollary~\textup{\ref{cor:bala}}]
+\ref{C2} is Theorem~\ref{thm:main}\ref{thm:main:odd}.
+
+\ref{C1} Let $m\ge2$ be even and $p>m+3$ prime. Then $p\ge m+4$, and since $p$
+is odd while $m+4$ is even, in fact $p\ge m+5$, so $p>m+4$ and
+Theorem~\ref{thm:main}\ref{thm:main:even} applies. Its right-hand side is
+divisible by $p^3$, because $(2m+5)/(m+3)$ and $B_{p-3-m}$ are $p$-integral (see
+the remark after Theorem~\ref{thm:main}). Hence
+$S_{-m}(p-1)\equiv0\pmod{p^3}$.
+
+For \ref{C3} and \ref{C4} note that the denominator of $S_{-m}(p-1)$ is prime
+to $p$, so the numerator $a(p-1)$ of $S_{-m}(p-1)$ in lowest terms satisfies
+$p^4\mid a(p-1)$ if and only if $S_{-m}(p-1)\equiv0\pmod{p^4}$.
+
+\ref{C3} Here $m=1$, and the condition $p>m+4=5$ is equivalent to $p\ge7$; apply
+Theorem~\ref{thm:main}\ref{thm:main:odd}.
+
+\ref{C4} Here $m=3$, and the condition $p>m+4=7$ is equivalent to $p\ge11$;
+apply Theorem~\ref{thm:main}\ref{thm:main:odd}. The remaining prime $p=5$ lies
+outside the range $p>m+4$ of Theorem~\ref{thm:main} and is a single finite
+computation: $v_5\bigl(S_{-3}(4)\bigr)=6\ge4$. This case is checked by the script
+described in Remark~\ref{rem:numerics}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\textup{\ref{cor:exceptional}}]
+By Theorem~\ref{thm:main}\ref{thm:main:even},
+$S_{-m}(p-1)/p^3\equiv\frac{2m+5}{m+3}B_{p-3-m}\pmod p$, where both factors on
+the right are $p$-integral and $m+3$ is prime to $p$. Hence
+$v_p(S_{-m}(p-1))\ge3$, with $v_p(S_{-m}(p-1))\ge4$ if and only if
+$p\mid(2m+5)\num(B_{p-3-m})$. Since $p\ge m+5$ we have $0<2m+5<2p$, so
+$p\mid 2m+5$ only if $p=2m+5$. Finally $p-3-m$ is even with
+$2\le p-3-m\le p-5$, so $p\mid\num(B_{p-3-m})$ says precisely that
+$(p,\,p-3-m)$ is an irregular pair.
+\end{proof}
+
+%======================================================================
+\section{Remarks}\label{sec:remarks}
+%======================================================================
+
+\begin{remark}[Numerical verification]\label{rem:numerics}
+The script \texttt{scripts/a357560\_certify.py} in the accompanying repository
+checks the statements of this note with exact rational arithmetic:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item the classical inputs of Lemma~\ref{lem:inverse} for all admissible $b$ and
+  all primes $5\le p<120$;
+\item the residues of Theorem~\ref{thm:main} modulo $p^4$, exactly, for all
+  $1\le m\le10$ and all primes $p<120$ with $p>m+4$;
+\item conjecture \ref{C3} for all primes $7\le p<200$, and conjecture \ref{C4}
+  for $p=5$ and all primes $11\le p<200$;
+\item the characterisation of Corollary~\ref{cor:exceptional} for
+  $m\in\{2,4,6,8\}$ and all primes $m+5\le p<120$.
+\end{enumerate}
+In particular the exceptional case of Corollary~\ref{cor:exceptional} does
+occur in this range: examples are $(p,m)=(13,4)$ and $(17,6)$, where $p=2m+5$,
+and $(37,2)$, where $37\mid B_{32}$; in these cases
+$v_p(S_{-m}(p-1))=4$.
+\end{remark}
+
+\begin{remark}[Origin of the residue formula]
+The residue in Theorem~\ref{thm:main}\ref{thm:main:even} was first found
+numerically: the ratios of $S_{-m}(p-1)/p^3$ to $B_{p-3-m}$ modulo $p$ equal
+$9/5$, $13/7$ and $17/9$ for $m=2,4,6$, i.e.\ $(2m+5)/(m+3)$. It was then
+derived as above; derivation and numerics agree for all $m\le10$ and $p<120$.
+\end{remark}
+
+\begin{remark}[Exceptional primes]
+In Theorem~\ref{thm:main}\ref{thm:main:even} the Bernoulli index $p-3-m$ moves
+with $p$. Accordingly, the primes at which $S_{-m}(p-1)$ acquires an extra
+factor of $p$ are governed by an irregularity condition, namely that
+$(p,\,p-3-m)$ be an irregular pair, together with the sporadic prime $p=2m+5$.
+\end{remark}
+
+%======================================================================
+\begin{thebibliography}{99}
+%======================================================================
+
+\bibitem{OEIS-A005258}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences},
+Sequence A005258, \url{https://oeis.org/A005258}.
+
+\bibitem{OEIS-A357513}
+P.~Bala, Sequence A357513 (2022), in \emph{The On-Line Encyclopedia of Integer
+Sequences}, \url{https://oeis.org/A357513}.
+
+\bibitem{OEIS-A357560}
+P.~Bala, Sequence A357560 (October 2022), in \emph{The On-Line Encyclopedia of
+Integer Sequences}, \url{https://oeis.org/A357560}.
+
+\bibitem{OEIS-A357561}
+P.~Bala, Sequence A357561 (October 2022), in \emph{The On-Line Encyclopedia of
+Integer Sequences}, \url{https://oeis.org/A357561}.
+
+\bibitem{CWF}
+Chen, Wang and Feng, \emph{An explicit eventual $p^4$-divisibility theorem for
+an Ap\'ery-type numerator family}, Mathematics (MDPI) \textbf{14} (2026),
+no.~15, Article 2832 (August 2026); preprint Preprints.org 202607.0075
+(July 2026).
+
+\bibitem{Firsching}
+M.~Firsching, \emph{AlphaProof proof of a conjecture} (A357513), Lean file in the repository \texttt{google-deepmind/formal-conjectures}, January 2026, \url{https://github.com/google-deepmind/formal-conjectures/blob/879bf00811ed2e504511fe6f78b59605fddcfa31/FormalConjectures/OEIS/357513.lean}.
+
+\bibitem{Glaisher}
+J.~W.~L. Glaisher, \emph{On the residues of the sums of products of the first $p-1$ numbers, and their powers, to modulus $p^2$ or $p^3$}, Quart. J. Pure Appl. Math. \textbf{31} (1900), 321--353.
+
+\bibitem{Kutal}
+O.~Kutal, \emph{A proof of the generalized conjecture, with Lean formalization}, \texttt{TheSil/A357513\_conjecture}, Lean~4 and Mathlib formalisation,
+GitHub repository (July 2026),
+\url{https://github.com/TheSil/A357513_conjecture}; see also the comment of
+18 July 2026 in~\cite{OEIS-A357513}.
+
+\bibitem{Straub}
+A.~Straub, \emph{Multivariate Ap\'ery numbers and supercongruences of rational functions}, Algebra Number Theory \textbf{8} (2014), no.~8, 1985--2008; arXiv:1401.0854.
+
+\bibitem{Sun2000}
+Z.-H. Sun, \emph{Congruences concerning Bernoulli numbers and Bernoulli polynomials}, Discrete Appl. Math. \textbf{105} (2000), 193--223.
+
+\bibitem{Zhao2007}
+J.~Zhao, \emph{Bernoulli numbers, Wolstenholme's theorem, and $p^5$ variations of Lucas' theorem}, J. Number Theory \textbf{123} (2007), 18--26.
+
+\bibitem{Zhao2008}
+J.~Zhao, \emph{Wolstenholme type theorem for multiple harmonic sums}, Int. J. Number Theory \textbf{4} (2008), 73--106; arXiv:math/0301252.
+
+\end{thebibliography}
+
+\end{document}

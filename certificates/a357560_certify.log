@@ -1,0 +1,4 @@
+classical input (a): True  input (b): True  Theorem N residues (p<120, m<=10): True
+A357560 (m=1): v_p >= 4 for all primes 7<=p<200: True ; p=5: 3
+A357561 (m=3): v_p >= 4 for p=5 and 11<=p<200: True ; p=7: 3
+even m irregular check: v_p = 4 iff p | (2m+5) B_{p-3-m} numerator: True
