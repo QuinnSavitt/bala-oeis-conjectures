@@ -1,0 +1,29 @@
+{
+  "title": "Proofs of Peter Bala's conjectures on OEIS A374606, A357560/A357561 and A357559",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Savitt, Quinn"
+    }
+  ],
+  "description": "<p>Three papers (LaTeX sources and PDFs), a Lean 4 / Mathlib formalization, and verification scripts and certificates for divisibility conjectures stated by Peter Bala in the OEIS:</p><ul><li><b>A374606</b> (and the companion A374605): p<sup>3</sup> divides the binomial sum b(n) for (2p+(p/3))/3 &le; n &le; p&minus;1, proved for all primes via Whipple's transformation of a balanced <sub>4</sub>F<sub>3</sub> and a carry count.</li><li><b>A357560, A357561</b>: negative moments of the Ap&eacute;ry numbers at n = p&minus;1 modulo p<sup>4</sup>, with the exact residue for even m.</li><li><b>A357559</b>: moments of the Ap&eacute;ry numbers; Bala's conjectures 1 and 4 in full, conjecture 2 for m = 4, 6, 8, 10 and conjecture 3 for m = 5, 7, 9, 11 (general m remains open). The cases m &le; 8 are formally verified in Lean 4.</li></ul><p>See README.md for what is formally verified, how to reproduce the checks, and related prior work. Papers: CC BY 4.0. Code, Lean and data: Apache-2.0.</p>",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "OEIS",
+    "Apery numbers",
+    "supercongruences",
+    "binomial sums",
+    "hypergeometric series",
+    "Whipple transformation",
+    "Bernoulli numbers",
+    "Lean 4",
+    "formal verification"
+  ],
+  "related_identifiers": [
+    {"identifier": "https://oeis.org/A374606", "relation": "references", "resource_type": "dataset"},
+    {"identifier": "https://oeis.org/A374605", "relation": "references", "resource_type": "dataset"},
+    {"identifier": "https://oeis.org/A357560", "relation": "references", "resource_type": "dataset"},
+    {"identifier": "https://oeis.org/A357561", "relation": "references", "resource_type": "dataset"},
+    {"identifier": "https://oeis.org/A357559", "relation": "references", "resource_type": "dataset"}
+  ]
+}

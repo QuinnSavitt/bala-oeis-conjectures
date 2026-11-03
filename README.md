@@ -104,3 +104,9 @@ They also audited the valuation prover's soundness argument.
 ## AI assistance
 
 This work was done with help from an AI system (Anthropic's Claude). It helped run experiments, wrote parts of the Lean and Python code, and drafted the LaTeX. The author has checked all the mathematics and takes full responsibility for its correctness. No AI system is an author of this work.
+
+## License
+
+The papers (`papers/`) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see
+`papers/LICENSE.md`. The Lean development, scripts, data and certificates are licensed under the Apache License
+2.0; see `LICENSE`.
