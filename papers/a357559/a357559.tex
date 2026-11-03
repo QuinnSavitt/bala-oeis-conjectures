@@ -1,4 +1,6 @@
 \documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\emergencystretch=3em
 
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -363,7 +365,7 @@ $(2M+1)^2$).
 
 Since \eqref{eq:cert} is an identity of rational functions, checking a certificate is a finite symbolic computation.
 
-\subsection{Explicit relations for small $m$}
+\subsection{Explicit relations for small \texorpdfstring{$m$}{m}}
 For $m=1,2,3$ the relations and certificates are as follows; each identity \eqref{eq:cert} has been verified
 symbolically.
 \begin{itemize}[leftmargin=*]
@@ -397,7 +399,7 @@ $(a,b_0)=(2,1)$ for $m=3$ and $(a,b_0)=(2,0)$ for $m=2$. We write
 That this shape persists for all $m$ is conjectural (Section~\ref{sec:open}). The certificates for $m\ge4$ are in
 the repository.
 
-\subsection{The factor $(M+1)^2$}
+\subsection{The factor \texorpdfstring{$(M+1)^2$}{(M+1)\textasciicircum 2}}
 
 \begin{lemma}\label{lem:termwise}
 For every $m\ge2$ and every $M\ge0$, $(M+1)^2\mid\Sm{m}{M}$. For $M=2n$ this gives the factor $(2n+1)^2$ in Bala's
@@ -414,7 +416,7 @@ For $k\ge1$, $k\binom{M+k}{k}=\frac{(M+k)!}{(k-1)!\,M!}=(M+1)\binom{M+k}{k-1}$. 
 For $m=2$ this is \code{Msucc\_sq\_dvd\_S2} in Lean.
 
 % ===========================================================================
-\section{Conjecture 1: the case $m=2$}\label{sec:m2}
+\section{Conjecture 1: the case \texorpdfstring{$m=2$}{m=2}}\label{sec:m2}
 % ===========================================================================
 
 \begin{theorem}\label{thm:m2}
@@ -451,9 +453,10 @@ $M^2B(M)\equiv-(M+2)(21M^2+56M+38)\Ap{M+1}\pmod{(M+2)^2}$. In particular $(M+2)\
 \begin{proof}
 \eqref{eq:R} at $n=M+1$ reads $(M+2)^2\Ap{M+2}=(11M^2+33M+25)\Ap{M+1}+(M+1)^2\Ap{M}$. Hence
 $(M+1)^2\Ap{M}\equiv-(11M^2+33M+25)\Ap{M+1}\pmod{(M+2)^2}$. Inserting this into Lemma~\ref{lem:m2-3} gives
-\[
-M^2B\equiv\big[-(2M+3)(11M^2+33M+25)+(M-1)(M+1)^2\big]\Ap{M+1}=-(21M^3+98M^2+150M+76)\Ap{M+1},
-\]
+\begin{align*}
+M^2B&\equiv\big[-(2M+3)(11M^2+33M+25)+(M-1)(M+1)^2\big]\Ap{M+1}\\
+&=-(21M^3+98M^2+150M+76)\Ap{M+1},
+\end{align*}
 and $21M^3+98M^2+150M+76=(M+2)(21M^2+56M+38)$.
 \end{proof}
 
@@ -487,7 +490,7 @@ proves Bala's conjecture~1.
 \end{proof}
 
 % ===========================================================================
-\section{Conjecture 4: the case $m=3$}\label{sec:m3}
+\section{Conjecture 4: the case \texorpdfstring{$m=3$}{m=3}}\label{sec:m3}
 % ===========================================================================
 
 \begin{theorem}\label{thm:m3}
@@ -590,7 +593,7 @@ combine (a), (b) and $\gcd(M,M+1)=1$.
 \end{proof}
 
 % ===========================================================================
-\section{Conjecture 2 at $m=4$}\label{sec:m4}
+\section{Conjecture 2 at \texorpdfstring{$m=4$}{m=4}}\label{sec:m4}
 % ===========================================================================
 
 \begin{theorem}\label{thm:m4}
@@ -605,12 +608,14 @@ uniform $2$-adic deficit for even $m$ (Section~\ref{sec:open}).
 \subsection*{Polynomials and auxiliary quantities}
 \begin{gather*}
 P=34M^3+74M^2+70M+21,\qquad Q=3(M^3+M^2-1),\qquad c_1=M^3+6M^2+15M+9,\\
-c_2=8M^4+74M^3+231M^2+282M+114,\qquad c_3=89M^5+999M^4+4229M^3+8405M^2+7770M+2646,\\
+c_2=8M^4+74M^3+231M^2+282M+114,\\
+c_3=89M^5+999M^4+4229M^3+8405M^2+7770M+2646,\\
 c_4=987M^6+14040M^5+80410M^4+235888M^3+370905M^2+293328M+90072,
 \end{gather*}
 \begin{gather*}
-B=P\Ap{M}+Q\Ap{M-1},\qquad C=Q\Ap{M+1}+c_1\Ap{M},\qquad E=(M+2)c_1\Ap{M+2}-c_2\Ap{M+1},\\
-G=c_3\Ap{M+2}-(M+3)c_2\Ap{M+3},\qquad K=(M+4)c_3\Ap{M+4}-c_4\Ap{M+3}.
+B=P\Ap{M}+Q\Ap{M-1},\qquad C=Q\Ap{M+1}+c_1\Ap{M},\\
+E=(M+2)c_1\Ap{M+2}-c_2\Ap{M+1},\qquad G=c_3\Ap{M+2}-(M+3)c_2\Ap{M+3},\\
+K=(M+4)c_3\Ap{M+4}-c_4\Ap{M+3}.
 \end{gather*}
 
 \subsection*{Contiguity and recurrence consequences}
@@ -687,7 +692,7 @@ $24B=(M+1)^2(M+2)(M+3)(M+4)H$ and $120\,\Sm{4}{M}=M^3(M+1)^3H$, and finally $5\m
 \end{remark}
 
 % ===========================================================================
-\section{Conjecture 3 at $m=5$}\label{sec:m5}
+\section{Conjecture 3 at \texorpdfstring{$m=5$}{m=5}}\label{sec:m5}
 % ===========================================================================
 
 \begin{theorem}\label{thm:m5}
@@ -706,7 +711,8 @@ $M=2,6,10,\dots$. Below we give the hand proof of (a) and (b).
 Put
 \begin{gather*}
 P=55M^5+160M^4+260M^3+125M^2+3M-12,\qquad Q=5M^5+10M^4+15M^3+M-4,\\
-w_1=5M^4+20M^3+25M^2-17M-12,\qquad u_2=5M^6+65M^5+295M^4+510M^3+134M^2-338M-152,
+w_1=5M^4+20M^3+25M^2-17M-12,\\
+u_2=5M^6+65M^5+295M^4+510M^3+134M^2-338M-152,
 \end{gather*}
 and let $u_3,u_4,u_5$ be the polynomials of degrees $7,8,9$ produced by the recurrence (they are listed
 in the repository script \code{a357559\_m5\_certify.py}). They are uniquely determined as the cofactors in the
@@ -714,8 +720,9 @@ identities (I$_3$)--(I$_5$) below, and they lie in $\Z[M]$, with leading terms $
 Because they have integer coefficients, each congruence for them on a residue class below can be checked on
 finitely many residues. Define
 \begin{gather*}
-B=P\Ap{M}+Q\Ap{M-1},\qquad C=Q\Ap{M+1}-w_1\Ap{M},\qquad X_2=u_2\Ap{M+1}-(M+2)w_1\Ap{M+2},\\
-X_3=(M+3)u_2\Ap{M+3}-u_3\Ap{M+2},\quad X_4=u_4\Ap{M+3}-(M+4)u_3\Ap{M+4},\quad X_5=(M+5)u_4\Ap{M+5}-u_5\Ap{M+4}.
+B=P\Ap{M}+Q\Ap{M-1},\qquad C=Q\Ap{M+1}-w_1\Ap{M},\\
+X_2=u_2\Ap{M+1}-(M+2)w_1\Ap{M+2},\qquad X_3=(M+3)u_2\Ap{M+3}-u_3\Ap{M+2},\\
+X_4=u_4\Ap{M+3}-(M+4)u_3\Ap{M+4},\qquad X_5=(M+5)u_4\Ap{M+5}-u_5\Ap{M+4}.
 \end{gather*}
 
 \subsection*{Contiguity and recurrence consequences}
@@ -808,7 +815,7 @@ $3$ and $5$ are the von Staudt--Clausen primes of $B_4$ ($(p-1)\mid4$) and $2^3$
 \end{remark}
 
 % ===========================================================================
-\section{The valuation method for fixed $m$}\label{sec:valuation}
+\section{The valuation method for fixed \texorpdfstring{$m$}{m}}\label{sec:valuation}
 % ===========================================================================
 
 The proof for $m=5$ is a finite case analysis that can be automated. We describe the method, argue its soundness,
@@ -817,9 +824,10 @@ output certificates are in \code{certificates/}.
 
 \subsection{Setting and target}
 Fix $m$ and a contiguity relation of the shape of Section~\ref{sec:contig},
-\[
-  D_m(M)\Sm{m}{M}=M^a(M+1)^{b_0}B,\qquad B=\Pt(M)\Ap{M}+\Qt(M)\Ap{M-1},\qquad D_m=5\prod_{j=2}^m(M+j),
-\]
+\begin{gather*}
+  D_m(M)\Sm{m}{M}=M^a(M+1)^{b_0}B,\\
+  B=\Pt(M)\Ap{M}+\Qt(M)\Ap{M-1},\qquad D_m=5\prod_{j=2}^m(M+j),
+\end{gather*}
 with $(a,b_0)=(3,1)$ for even $m\ge4$ and $(2,2)$ for odd $m\ge5$. The program asserts both shapes. The relation
 itself is a Gosper-certified identity (Lemma~\ref{lem:telescoping}); the certificate identity \eqref{eq:cert} is
 verified symbolically by \code{scripts/a357559\_pipeline\_fast.py} and, independently, by
@@ -952,7 +960,7 @@ divisibility for $M<400$; the final divisibilities and the minimality of the con
 for all $M\le1500$. The method reproduces the earlier cases exactly: $m=3$ ($c=6$, with $(a,b_0)=(2,1)$),
 $m=4$ ($c=24$) and $m=5$ ($c=120$; $c=30$ for even $M$).
 
-\subsection{Results for $6\le m\le11$}
+\subsection{Results for \texorpdfstring{$6\le m\le11$}{6 <= m <= 11}}
 
 \begin{theorem}\label{thm:val}
 For all $M\ge1$:
@@ -1098,9 +1106,10 @@ For all $N\ge0$,
 Put $M=-1-N$ and $G(k)=R(M,k)F(M,k)$. This is finite for $0\le k\le N$, since the pole of $R$ is at $k=N+1$. For
 $0\le k\le N-1$, multiplying \eqref{eq:cert} by $F(M,k)$ gives
 $G(k+1)-G(k)=\big(Dk^m-P\big)F(M,k)-QF(M-1,k)$. For $k=N$ use the polynomial form of the first term:
-\[
-  -(M-N)P_c(M,N+1)F(M,N)-G(N)=\big(DN^m-P\big)F(M,N)-QF(M-1,N),\qquad -(M-N)=2N+1.
-\]
+\begin{gather*}
+  -(M-N)P_c(M,N+1)F(M,N)-G(N)=\big(DN^m-P\big)F(M,N)-QF(M-1,N),\\
+  -(M-N)=2N+1.
+\end{gather*}
 Summing over $0\le k\le N$ and using $G(0)=0$ gives
 \[
   \sum_{k=0}^N\Big[\big(Dk^m-P\big)F(M,k)-QF(M-1,k)\Big]=(2N+1)P_c(-1-N,N+1)F(-1-N,N).
@@ -1118,9 +1127,10 @@ which cancels the truncation term.
 \begin{remark}
 The relation of Theorem~\ref{thm:R} was first observed numerically. Under reflection the exponents of $M$ and $M+1$
 swap. For example,
-\[
-  5(M-1)(M-2)(M-3)\,\Tm{4}{M}=M(M+1)^3\big[(34M^3+28M^2+24M+9)\Ap{M}-3(M^3+2M^2+M+1)\Ap{M+1}\big].
-\]
+\begin{multline*}
+  5(M-1)(M-2)(M-3)\,\Tm{4}{M}\\
+  =M(M+1)^3\big[(34M^3+28M^2+24M+9)\Ap{M}-3(M^3+2M^2+M+1)\Ap{M+1}\big].
+\end{multline*}
 Numerically ($M<120$) the companion moments satisfy twin divisibilities, e.g.\ $M^3(M+1)^3\mid24\Tm{4}{M}$,
 $M^3(M+1)^2\mid6\Tm{3}{M}$, $M^3(M+1)^2\mid30\Tm{5}{M}$ and $M^2(M+1)^2\mid2\Tm{2}{M}$. We have not proved these.
 \end{remark}
@@ -1173,7 +1183,7 @@ the contiguity relation except for the base case. A uniform proof of Bala's conj
 relation with $D_m=5\prod_{j=2}^m(M+j)$ for all $m$, and a uniform treatment of the small primes.
 
 % ===========================================================================
-\section{The prime cases $M=p-1$ and $M=p$}\label{sec:prime}
+\section{The prime cases \texorpdfstring{$M=p-1$}{M=p-1} and \texorpdfstring{$M=p$}{M=p}}\label{sec:prime}
 % ===========================================================================
 
 Throughout this section $p\ge5$ is prime unless stated otherwise, and $H_k=\sum_{j\le k}1/j$. We write $B_j$ for the

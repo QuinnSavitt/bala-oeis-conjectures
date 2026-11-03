@@ -1,4 +1,6 @@
 \documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\emergencystretch=3em
 
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -88,6 +90,7 @@ divisibility below may be read either way.
 \begin{conjecture}[Bala~\cite{OEIS-A357560,OEIS-A357561}]\label{conj:bala}
 \leavevmode
 \begin{enumerate}[label=\textup{(C\arabic*)}, leftmargin=*]
+\raggedright
 \item\label{C1} \textup{(A357560, comments.)}
   ``\texttt{for even m >= 2, S\_m(p-1) == 0 (mod p\textasciicircum 3) for all primes p > m + 3}''.
   That is: for even $m\ge2$, $S_{-m}(p-1)\equiv0\pmod{p^3}$ for all primes $p>m+3$.
@@ -135,7 +138,8 @@ part of the conjecture.
 \centering
 \caption{Bala's conjectures and the corresponding cases of
 Theorem~\ref{thm:main}.}\label{tab:summary}
-\begin{tabular}{@{}llll@{}}
+\small
+\begin{tabular}{@{}lllp{0.3\textwidth}@{}}
 \toprule
 Conjecture & $m$ & Primes & Source \\
 \midrule
@@ -315,11 +319,11 @@ U_k\equiv1+p\Bigl(H_{k-1}-\frac1k\Bigr)\pmod{p^2}.
 
 \begin{proof}
 We have
-\[
+\begin{gather*}
 \binom{p-1}{k}=\prod_{j=1}^{k}\frac{p-j}{j}=(-1)^k\prod_{j=1}^{k}\Bigl(1-\frac pj\Bigr),
-\qquad
+\\
 \binom{p-1+k}{k}=\prod_{j=1}^{k}\frac{p-1+j}{j}=\frac pk\prod_{j=1}^{k-1}\Bigl(1+\frac pj\Bigr),
-\]
+\end{gather*}
 and $(-1)^{p-1+k}=(-1)^k$ because $p$ is odd. Multiplying,
 $F(p-1,k)=(-1)^k\cdot(-1)^k\prod_{j\le k}(1-p/j)\cdot(p/k)^2\prod_{j<k}(1+p/j)^2
 =(p^2/k^2)\,U_k$.
