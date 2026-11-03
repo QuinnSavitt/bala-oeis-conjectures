@@ -78,7 +78,7 @@ bash scripts/independent/run_all_checks.sh python
 
 ## Independent review
 
-Before release, each paper was checked by separate AI reviewer agents, independent of the ones that drafted it, whose
+Aside from personal review, before release, each paper was checked by separate AI reviewer agents, independent of the ones that drafted it, whose
 task was to break it. They re-derived the proofs and tested every identity, congruence and valuation claim with their
 own code:
 - A374605/6: all primes p < 400, about 10^6 terms.
@@ -86,13 +86,7 @@ own code:
 - A357559: every hand proof for m <= 5, the reflection and prime-case theorems, and Theorem A numerically for
   M <= 400 (m <= 5) and M <= 1500 (m = 6..11).
 
-They also audited the valuation prover's soundness argument. No error was found in any theorem or proof. They did
-find one false side remark (about when a prime-case bound is attained) and several gaps and wording issues, all
-since fixed:
-- A374606 now covers p = 2, 3.
-- Whipple's specialisation is justified.
-- The independent certificate checker was added.
-
+They also audited the valuation prover's soundness argument.
 ## Prior and related work
 
 - **A374605.** A Lean proof of Bala's conjecture was obtained independently in the OEIS Open benchmark
@@ -109,4 +103,4 @@ since fixed:
 
 ## AI assistance
 
-This work was done with  help from an AI system (Anthropic's Claude). It helped run experiments, wrote the Lean and Python code, and drafted the LaTeX. The author has checked all the mathematics and takes full responsibility for its correctness. No AI system is an author of this work.
+This work was done with help from an AI system (Anthropic's Claude). It helped run experiments, wrote parts of the Lean and Python code, and drafted the LaTeX. The author has checked all the mathematics and takes full responsibility for its correctness. No AI system is an author of this work.
