@@ -106,7 +106,7 @@ They also audited the valuation prover's soundness argument.
 
 The author chose the problems, directed the work, and reviewed and verified the results. An AI system (Anthropic's
 Claude) served as a research assistant. It explored and developed the proof strategies, ran the computer
-experiments, drafted the write-ups, and wrote much of the Lean and Python code; the author wrote the rest.
+experiments, assisted in drafting the write-ups, and wrote much of the Lean and Python code; the author wrote the rest.
 
 Every result was therefore checked independently of the process that produced it: the formalized cases by Lean, the
 computer-certified cases by the separately written programs in `scripts/independent/`, and all of it through the
