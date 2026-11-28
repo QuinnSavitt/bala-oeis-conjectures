@@ -78,7 +78,7 @@ bash scripts/independent/run_all_checks.sh python
 
 ## Independent review
 
-Aside from personal review, before release, each paper was checked by separate AI reviewer agents, independent of the ones that drafted it, whose
+Aside from personal review, before release, each paper was checked by separate AI reviewer agents, independent of the ones that helped draft it, whose
 task was to break it. They re-derived the proofs and tested every identity, congruence and valuation claim with their
 own code:
 - A374605/6: all primes p < 400, about 10^6 terms.
