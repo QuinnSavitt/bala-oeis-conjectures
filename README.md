@@ -92,7 +92,9 @@ They also audited the valuation prover's soundness argument.
 
 - **A374605.** A Lean proof of Bala's conjecture was obtained independently in the OEIS Open benchmark
   (T. Adamczewski, arXiv:2608.11941; results in `epoch-research/LeanOpenProblems-results`).
-  As far as we know, the A374606 conjecture had no proof.
+  As far as we know, the A374606 conjecture had no proof when this repository was created
+  (3 November 2026). Lean proofs of A374606, of the odd-m conjecture for A357560/A357561, and of
+  one A357559 conjecture were later posted in `lefttosolve2/open-math-agents` (28 November 2026).
 - **A357560/A357561.** The proof uses the same mechanism as the 2026 work on the sister family
   [A357513](https://oeis.org/A357513):
   - the base case, proved by AlphaProof (M. Firsching, Jan 2026);
