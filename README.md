@@ -2,6 +2,8 @@
 
 Quinn Savitt (quinnsavitt@gmail.com)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25309164.svg)](https://doi.org/10.5281/zenodo.25309164)
+
 This repository contains write-ups (LaTeX), Lean 4 formalizations and verification scripts
 for divisibility conjectures stated by Peter Bala on the following OEIS entries.
 
