@@ -10,7 +10,7 @@ for divisibility conjectures stated by Peter Bala on the following OEIS entries.
 | [A374606](https://oeis.org/A374606) | $p^3 \mid b(n)$ for all primes $p$, $\frac{2p+(p/3)}{3}\le n\le p-1$, where $b(n)=\sum_k\binom nk^2\binom{n+k}k\binom{3n+2k+1}n$ | The full conjecture, all primes (Theorem 2 of `papers/a374606`; $p=2,3$ by direct check) | Written proof. The carry-count step and the transformed identity for $n\le6$ are in Lean. The one classical input not formalized is Whipple's ${}_4F_3$ transformation. |
 | [A374605](https://oeis.org/A374605) (companion) | $p^3 \mid a(n)$ for $\lceil\frac{2p+1}3\rceil\le n\le p-1$ | The full conjecture, plus $v_p(a(p-1))=3$ (Theorem 1 of `papers/a374606`) | Same method and the same Lean coverage. A Lean proof of this conjecture was obtained independently in the OEIS Open benchmark (see below). |
 | [A357560](https://oeis.org/A357560), [A357561](https://oeis.org/A357561) | $p^4 \mid S_{-m}(p-1)$ for odd $m$, $p>m+4$; $p^3 \mid S_{-m}(p-1)$ for even $m$, $p>m+3$; and the two FORMULA conjectures | All of them, with the exact residue $\frac{2m+5}{m+3}p^3B_{p-3-m} \bmod p^4$ for even $m$ (`papers/a357560`) | Written proof. Numerical certificate in `scripts/a357560_certify.py`. |
-| [A357559](https://oeis.org/A357559) | Conjectures 1–4 on the moments $S_m(n)=\sum_k(-1)^{n+k}k^m\binom nk\binom{n+k}k^2$ | Conjectures 1 and 4 in full. Conjecture 2 for $m=4,6,8,10$ and conjecture 3 for $m=5,7,9,11$, in sharper forms (`papers/a357559`). **Conjectures 2–3 for general $m$ remain open.** | $m\le 8$: complete Lean proofs. $m=9,10,11$: a computer-certified finite case analysis (`scripts/a357559_valuation_prover.py`, certificates in `certificates/`). |
+| [A357559](https://oeis.org/A357559) | Conjectures 1–4 on the moments $S_m(n)=\sum_k(-1)^{n+k}k^m\binom nk\binom{n+k}k^2$ | Conjectures 1 and 4 in full. Conjecture 2 for $m=4,6,8,10$ and conjecture 3 for $m=5,7,9,11$, in sharper forms (`papers/a357559`). Conjectures 2–3 for general $m$ are not proved here; a later preprint announces a proof (see below). | $m\le 8$: complete Lean proofs. $m=9,10,11$: a computer-certified finite case analysis (`scripts/a357559_valuation_prover.py`, certificates in `certificates/`). |
 
 ## Layout
 
@@ -93,8 +93,15 @@ They also audited the valuation prover's soundness argument.
 - **A374605.** A Lean proof of Bala's conjecture was obtained independently in the OEIS Open benchmark
   (T. Adamczewski, arXiv:2608.11941; results in `epoch-research/LeanOpenProblems-results`).
   As far as we know, the A374606 conjecture had no proof when this repository was created
-  (3 November 2026). Lean proofs of A374606, of the odd-m conjecture for A357560/A357561, and of
-  one A357559 conjecture were later posted in `lefttosolve2/open-math-agents` (28 November 2026).
+  (3 November 2026).
+- **Later work.** The papers here were completed on 3 November 2026. Since then, the following have appeared
+  (we have not checked these proofs):
+  - W. Li, Lean proofs of A357559 conjectures 1 and 4 (Palomar registry, PALOMAR-2026-11-16-000022, 16 November 2026).
+  - Lean proofs in `lefttosolve2/open-math-agents` (28 November 2026) of the A374606 conjecture, A357559 conjecture 4,
+    the odd-$m$ conjecture for A357560/A357561, and the two FORMULA conjectures.
+  - Z. He, *Positive and inverse moments of signed Apéry sums*
+    ([doi:10.5281/zenodo.24670060](https://doi.org/10.5281/zenodo.24670060), 30 November 2026), a preprint announcing
+    A357559 conjectures 2 and 3 for all $m$, and the A357560 conjectures for even and odd $m$.
 - **A357560/A357561.** The proof uses the same mechanism as the 2026 work on the sister family
   [A357513](https://oeis.org/A357513):
   - the base case, proved by AlphaProof (M. Firsching, Jan 2026);
