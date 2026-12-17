@@ -32,3 +32,19 @@ import NTLab.Bala357559Val8
 
 -- A357559: hypothesis-free statements of Bala's conjectures (the proved cases)
 import NTLab.Bala357559
+
+-- A357512: odd moments of the Apéry numbers for ζ(3), sharp form with exact exceptional primes
+import NTLab.Apery3
+import NTLab.Bala357512Contig5
+import NTLab.Apery3WRec
+import NTLab.Bala357512Core
+import NTLab.PowSumDvd
+import NTLab.Bala357512Sharp
+
+-- A357512: the prime case (Theorem T1) and the prime 3
+import NTLab.PInt
+import NTLab.Apery3Expand
+import NTLab.T1Expand
+import NTLab.FaulhaberModP
+import NTLab.Bala357512T1
+import NTLab.Bala357512T1Three

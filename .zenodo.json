@@ -1,12 +1,12 @@
 {
-  "title": "Proofs of Peter Bala's conjectures on OEIS A374606, A357560/A357561 and A357559",
+  "title": "Proofs of Peter Bala's conjectures on OEIS A374606, A357560/A357561, A357559 and A357512",
   "upload_type": "software",
   "creators": [
     {
       "name": "Savitt, Quinn"
     }
   ],
-  "description": "<p>Three papers (LaTeX sources and PDFs), a Lean 4 / Mathlib formalization, and verification scripts and certificates for divisibility conjectures stated by Peter Bala in the OEIS:</p><ul><li><b>A374606</b> (and the companion A374605): p<sup>3</sup> divides the binomial sum b(n) for (2p+(p/3))/3 &le; n &le; p&minus;1, proved for all primes via Whipple's transformation of a balanced <sub>4</sub>F<sub>3</sub> and a carry count.</li><li><b>A357560, A357561</b>: negative moments of the Ap&eacute;ry numbers at n = p&minus;1 modulo p<sup>4</sup>, with the exact residue for even m.</li><li><b>A357559</b>: moments of the Ap&eacute;ry numbers; Bala's conjectures 1 and 4 in full, conjecture 2 for m = 4, 6, 8, 10 and conjecture 3 for m = 5, 7, 9, 11 (general m is not proved here). The cases m &le; 8 are formally verified in Lean 4.</li></ul><p>See README.md for what is formally verified, how to reproduce the checks, and related prior work. Papers: CC BY 4.0. Code, Lean and data: Apache-2.0.</p>",
+  "description": "<p>Four papers (LaTeX sources and PDFs), a Lean 4 / Mathlib formalization, and verification scripts and certificates for divisibility conjectures stated by Peter Bala in the OEIS:</p><ul><li><b>A374606</b> (and the companion A374605): p<sup>3</sup> divides the binomial sum b(n) for (2p+(p/3))/3 &le; n &le; p&minus;1, proved for all primes via Whipple's transformation of a balanced <sub>4</sub>F<sub>3</sub> and a carry count.</li><li><b>A357560, A357561</b>: negative moments of the Ap&eacute;ry numbers at n = p&minus;1 modulo p<sup>4</sup>, with the exact residue for even m.</li><li><b>A357559</b>: moments of the Ap&eacute;ry numbers; Bala's conjectures 1 and 4 in full, conjecture 2 for m = 4, 6, 8, 10 and conjecture 3 for m = 5, 7, 9, 11 (general m is not proved here). The cases m &le; 8 are formally verified in Lean 4.</li><li><b>A357512</b> (odd moments of the Ap&eacute;ry numbers for &zeta;(3)): M<sup>4</sup>(M+1)<sup>4</sup> divides 2&middot;den(B<sub>w&minus;3</sub>)&middot;u<sub>w</sub>(M) for every odd w &ge; 5, so Bala's congruence holds for all odd n, prime or composite, with the exact exceptional sets P(m) = {odd p : (p&minus;1) | 2m&minus;2}; these sets are the smallest possible for m &le; 100. Formally verified in Lean 4.</li></ul><p>See README.md for what is formally verified, how to reproduce the checks, and related prior work. Papers: CC BY 4.0. Code, Lean and data: Apache-2.0.</p>",
   "license": "cc-by-4.0",
   "keywords": [
     "OEIS",
@@ -17,13 +17,40 @@
     "Whipple transformation",
     "Bernoulli numbers",
     "Lean 4",
-    "formal verification"
+    "formal verification",
+    "von Staudt-Clausen theorem",
+    "power sums"
   ],
   "related_identifiers": [
-    {"identifier": "https://oeis.org/A374606", "relation": "references", "resource_type": "dataset"},
-    {"identifier": "https://oeis.org/A374605", "relation": "references", "resource_type": "dataset"},
-    {"identifier": "https://oeis.org/A357560", "relation": "references", "resource_type": "dataset"},
-    {"identifier": "https://oeis.org/A357561", "relation": "references", "resource_type": "dataset"},
-    {"identifier": "https://oeis.org/A357559", "relation": "references", "resource_type": "dataset"}
+    {
+      "identifier": "https://oeis.org/A374606",
+      "relation": "references",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://oeis.org/A374605",
+      "relation": "references",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://oeis.org/A357560",
+      "relation": "references",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://oeis.org/A357561",
+      "relation": "references",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://oeis.org/A357559",
+      "relation": "references",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://oeis.org/A357512",
+      "relation": "references",
+      "resource_type": "dataset"
+    }
   ]
 }

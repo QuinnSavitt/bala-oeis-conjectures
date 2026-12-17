@@ -1,0 +1,555 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\emergencystretch=3em
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\DeclareMathOperator{\den}{den}
+
+\begin{document}
+
+\title[Odd moments of the Ap\'ery numbers for $\zeta(3)$]{Odd moments of the Ap\'ery numbers for $\zeta(3)$:\\ the exact exceptional primes in Bala's conjecture (OEIS A357512)}
+
+\author{Quinn Savitt}
+\email{quinnsavitt@gmail.com}
+
+\subjclass[2020]{11A07, 11B65, 11B68}
+\keywords{Ap\'ery numbers, supercongruences, power sums, Bernoulli numbers, von Staudt--Clausen theorem, Lean}
+
+\begin{abstract}
+For $w\ge0$ let $u_w(M)=\sum_{k=0}^{M}k^w\binom Mk^2\binom{M+k}k^2$ be the
+$w$-th moment of the summands of the Ap\'ery numbers for $\zeta(3)$. P.~Bala
+conjectured (OEIS A357512) that for every $m\ge2$ there is a finite set of primes
+$P(m)$ such that $n^4\mid u_{2m+1}(n-1)$ for every odd $n$ not divisible by an
+element of $P(m)$, and listed conjectural sets $P(2),\dots,P(10)$. We prove that
+for all $M\ge0$ and all odd $w\ge5$,
+\[
+M^4(M+1)^4\ \Big|\ 2\den(B_{w-3})\,u_w(M),
+\]
+where $B_j$ is the $j$-th Bernoulli number, together with companion statements for
+cubes and even weights. Consequently Bala's congruence holds with
+$P(m)=\{p\text{ odd prime}:(p-1)\mid 2m-2\}$ for every $m\ge2$ and every odd $n$,
+prime or composite. These sets agree with Bala's lists except for $P(9)$, which must
+be $\{3,5,17\}$. For every $m\le100$ they are the smallest admissible sets. The proof is a summation by parts against the
+two-term recurrence of the summand in $k$, with Faulhaber power sums as weights;
+nothing about the Ap\'ery numbers themselves is used. The corollary is formally
+verified in Lean~4 with Mathlib, and so is the main theorem, with its constants
+written as explicit products of primes.
+\end{abstract}
+
+\maketitle
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+%======================================================================
+
+\subsection{Definitions}
+For integers $M\ge0$ and $0\le k\le M$ put
+\[
+G_k=G(M,k)=\binom Mk^2\binom{M+k}k^2 .
+\]
+The sums $\sum_kG(M,k)$ are the Ap\'ery numbers $1,5,73,1445,\dots$ for $\zeta(3)$
+(OEIS A005259~\cite{OEIS-A005259}). For $w\ge0$ define the moments
+\[
+u_w(M)=\sum_{k=0}^{M}k^w\,G(M,k).
+\]
+OEIS A357510~\cite{OEIS-A357510} is $u_1$, and A357512~\cite{OEIS-A357512} is
+$u_5$. Throughout, $n=M+1$ and
+\[
+N=M(M+1)=M n .
+\]
+For a prime $p$, $v_p$ is the $p$-adic valuation. $B_j$ denotes the Bernoulli
+numbers and $\den(B_j)$ the denominator of $B_j$ in lowest terms. By the theorem of
+von Staudt and Clausen~\cite[Ch.~15, Thm.~3]{IR}, for even $s\ge2$,
+\begin{equation}\label{eq:vSC}
+\den(B_s)=\prod_{p\text{ prime},\ (p-1)\mid s}p .
+\end{equation}
+In particular $2\,\|\,\den(B_s)$ and $3\mid\den(B_s)$ for all even $s\ge2$.
+
+\subsection{Bala's conjecture}
+In the comments to A357512 (2022), P.~Bala conjectured that
+$u_5(n-1)\equiv0\pmod{n^4}$ for all $n\equiv1,5\pmod 6$, and more generally:
+
+\begin{conjecture}[Bala]\label{conj:bala}
+For every $m\ge2$ there is a finite set of primes $P(m)$ such that
+$u_{2m+1}(n-1)\equiv0\pmod{n^4}$ for every odd $n$ that is not divisible by any
+element of $P(m)$.
+\end{conjecture}
+
+He also listed the sets
+$P(2)=\{3\}$, $P(3)=\{3,5\}$, $P(4)=\{3,7\}$, $P(5)=\{3,5\}$, $P(6)=\{3,11\}$,
+$P(7)=\{3,5,7,13\}$, $P(8)=\{3\}$, $P(9)=\{3\}$, $P(10)=\{3,7,19\}$.
+
+\subsection{Previous work}
+The following partial results were posted in 2026, as far as we know without
+formal publication; we list them by date.
+\begin{itemize}[leftmargin=2em]
+\item The GitHub repository \texttt{rbajaj5/a183068-supercongruence}~\cite{Bajaj}
+proves Bala's conjecture on A357510 (July 2026), the A357512 conjecture for all
+$n$ coprime to $6$ (that is, $m=2$; August 2026), and an exact criterion at prime
+$n$ for every $m$ (its Theorem~2, restated as Proposition~\ref{prop:prime} below).
+It observes that the printed set $P(9)=\{3\}$ is too small, since
+$u_{19}(4)\equiv5^3\not\equiv0\pmod{5^4}$. It does not treat composite $n$ for
+$m\ge3$.
+\item The repository \texttt{lefttosolve2/open-math-agents}~\cite{OMA} contains a
+Lean proof of Conjecture~\ref{conj:bala} as stated, together with the case $m=2$
+(pull request \#61519, merged 29~November~2026). Its set $P(m)$ consists of all
+primes up to $2m+1$ together with the prime factors of an auxiliary constant
+$D_m$; it is not the smallest admissible set.
+\end{itemize}
+
+\subsection{Results}
+Our main result is a divisibility for all weights at once.
+
+\begin{theorem}\label{thm:main}
+For all integers $M\ge0$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item for every odd $w\ge5$: \quad $M^4(M+1)^4\mid 2\den(B_{w-3})\,u_w(M)$;
+\item for every odd $w\ge3$: \quad $M^3(M+1)^3\mid 2\,u_w(M)$;
+\item for every even $w\ge4$: \quad $M^3(M+1)^3\mid \den(B_{w-2})\,u_w(M)$.
+\end{enumerate}
+\end{theorem}
+
+Taking $w=2m+1$, $n=M+1$ in~(i), and noting that
+$2\den(B_{2m-2})=4\prod_{p\in P(m)}p$ by~\eqref{eq:vSC}, we obtain
+Conjecture~\ref{conj:bala} with explicit sets:
+
+\begin{corollary}\label{cor:bala}
+Let $m\ge2$ and
+\[
+P(m)=\{p\ \text{odd prime}:\ (p-1)\mid 2m-2\}.
+\]
+Then $n^4\mid u_{2m+1}(n-1)$ for every odd $n\ge1$ not divisible by any element
+of $P(m)$. Likewise $M^4\mid u_{2m+1}(M)$ for every odd $M$ not divisible by any
+element of $P(m)$.
+\end{corollary}
+
+For $2\le m\le10$ these sets are exactly Bala's lists, except that
+$P(9)=\{3,5,17\}$. Call a finite set $S$ of primes \emph{admissible} for $m$ if
+$n^4\mid u_{2m+1}(n-1)$ for every odd $n$ not divisible by an element of $S$. By
+Corollary~\ref{cor:bala}, $P(m)$ is admissible. If $n^4\nmid u_{2m+1}(n-1)$ for a
+power $n=p^r$ of an odd prime $p$, then every admissible set contains $p$; we call
+such an $n$ a \emph{witness} for $p$.
+
+\begin{proposition}\label{prop:min}
+Let $m\ge2$ and $p\in P(m)$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $p\nmid 2m-5$, then $p^4\nmid u_{2m+1}(p-1)$, so $n=p$ is a witness for
+$p$. (For $p=3$ the condition reads $3\nmid 2m+1$.)
+\item For every $m\le100$, every $p\in P(m)$ has a witness $n\in\{p,p^2\}$. Hence
+for $m\le100$ every admissible set contains $P(m)$, and $P(m)$ is the smallest
+admissible set.
+\end{enumerate}
+\end{proposition}
+
+Part~(b) is a finite computation (Section~\ref{sec:min}). We do not know whether
+$P(m)$ is the smallest admissible set for every $m$. Note that the smallest set
+that works for \emph{prime} $n$ is smaller: by Proposition~\ref{prop:prime} it is
+$\{p\in P(m):p\nmid 2m-5\}$~\cite{Bajaj}.
+Composite $n$ really need the extra primes. For example, for $m=4$ the prime $3$
+does no harm at $n=3$, but $9^4\nmid u_9(8)$.
+
+\subsection{Method}
+The proof uses only the first-order recurrence
+$(k+1)^4G_{k+1}=\bigl(N-k(k+1)\bigr)^2G_k$ in $k$, in which $M$ enters only
+through $N=M(M+1)$. This gives an exact summation identity
+(Lemma~\ref{lem:T}) valid for an \emph{arbitrary} weight function. Choosing the
+weight to be a Faulhaber power sum $\sigma_e(k)=\sum_{i\le k}i^e$ makes one side
+exactly $u_w(M)$. The other side has explicit factors $N$ and $N^2$, and the
+remaining divisibility comes from classical congruences for power sums; this is
+where the Bernoulli denominators in Theorem~\ref{thm:main} come from. No recurrence in $M$, no Lucas-type congruence and no
+property of the Ap\'ery numbers is needed.
+
+\subsection{Formal verification}
+Corollary~\ref{cor:bala} and Proposition~\ref{prop:min}(a) are formally
+verified in Lean~4 with Mathlib~\cite{Mathlib}. So is Theorem~\ref{thm:main}, in a
+form where the constants are explicit products of primes (equal to the Bernoulli
+denominators by von Staudt--Clausen) and the factors $M^k$ and $(M+1)^k$ are
+stated separately; see Section~\ref{sec:lean}. The verification needs no
+\texttt{sorry} and uses only the standard axioms.
+
+\subsection{Organisation}
+Section~\ref{sec:G} collects three facts about $G$. Section~\ref{sec:T} proves the
+summation identity and a cube lemma. Section~\ref{sec:powers} treats power sums.
+Section~\ref{sec:proof} proves Theorem~\ref{thm:main} and
+Corollary~\ref{cor:bala}. Section~\ref{sec:min} proves
+Proposition~\ref{prop:min}, and Section~\ref{sec:lean} describes the Lean
+formalization.
+
+%======================================================================
+\section{Three facts about the summand}\label{sec:G}
+%======================================================================
+
+Fix $M\ge0$ and write $G_k=G(M,k)$, with $G_k=0$ for $k>M$.
+
+\begin{lemma}\label{lem:G}
+\begin{enumerate}[label=\textup{(G\arabic*)}]
+\item $(k+1)^4G_{k+1}=\bigl(N-k(k+1)\bigr)^2G_k$ for all $k\ge0$.
+\item For $1\le k\le M$, the integer $k\binom Mk\binom{M+k}k$ is divisible by $M$
+and by $n$. Hence $M^2$ and $n^2$ divide $k^2G_k$.
+\item For $0\le k\le M$ the number $Q_k:=\dfrac{k\,G_k}{k+1}$ is an integer
+divisible by $M$ and by $n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(G1) For $k<M$,
+$G_{k+1}/G_k=\bigl((M-k)(M+k+1)\bigr)^2/(k+1)^4$, and
+$(M-k)(M+k+1)=M^2+M-k^2-k=N-k(k+1)$. For $k\ge M$ both sides vanish
+(at $k=M$ because $N-M(M+1)=0$).
+
+(G2) $k\binom Mk=M\binom{M-1}{k-1}$ and
+$k\binom{M+k}k=\frac{(M+k)!}{(k-1)!\,M!}=n\binom{M+k}{k-1}$.
+
+(G3) We have
+$\binom Mk\binom{M+k}k=\frac{(M+k)!}{k!\,k!\,(M-k)!}=\binom{M+k}{2k}\binom{2k}k$
+and $\binom{2k}k=(k+1)C_k$, where $C_k$ is the $k$-th Catalan number. Hence
+\[
+Q_k=\Bigl[k\tbinom Mk\tbinom{M+k}k\Bigr]\cdot\tbinom{M+k}{2k}\,C_k ,
+\]
+and the bracket is divisible by $M$ and by $n$ by~(G2).
+\end{proof}
+
+%======================================================================
+\section{The summation identity}\label{sec:T}
+%======================================================================
+
+\begin{lemma}\label{lem:T}
+Let $f:\Z_{\ge0}\to\Q$ be any function and put $g(k)=(k+1)^2f(k)$. Then
+\begin{equation}\label{eq:T}
+\sum_{k=1}^{M}k^2\bigl[g(k)-g(k-1)\bigr]G_k
+=2N\sum_{k=0}^{M}k(k+1)f(k)\,G_k-N^2\sum_{k=0}^{M}f(k)\,G_k .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By~(G1) and $G_{M+1}=0$,
+\[
+\sum_{k=0}^{M}f(k)\bigl(N-k(k+1)\bigr)^2G_k
+=\sum_{k=0}^{M}f(k)(k+1)^4G_{k+1}
+=\sum_{k=1}^{M}f(k-1)\,k^4G_k=\sum_{k=1}^{M}k^2g(k-1)\,G_k .
+\]
+On the left expand
+$f(k)\bigl(N-k(k+1)\bigr)^2=k^2g(k)-2Nk(k+1)f(k)+N^2f(k)$, and note that the
+term $k=0$ of $\sum_kk^2g(k)G_k$ vanishes. Rearranging gives~\eqref{eq:T}.
+\end{proof}
+
+\begin{lemma}[cube lemma]\label{lem:C}
+Let $\gamma:\Z_{\ge0}\to\Z$ and $g(k)=k(k+1)\gamma_k$. Then
+$\sum_{k=1}^{M}k^2\bigl[g(k)-g(k-1)\bigr]G_k$ is divisible by $M^3$ and by $n^3$.
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:T} with $f(k)=k\gamma_k/(k+1)$, so that
+$(k+1)^2f(k)=g(k)$. The right side of~\eqref{eq:T} becomes
+\[
+2N\sum_{k}\gamma_k\,k^2G_k-N^2\sum_k\gamma_k\,Q_k .
+\]
+Since $N=Mn$, the first term is divisible by $M^3$ and $n^3$ by~(G2), and the
+second by~(G3).
+\end{proof}
+
+%======================================================================
+\section{Power sums}\label{sec:powers}
+%======================================================================
+
+For $j\ge1$ and $k\ge0$ put $\sigma_j(k)=\sum_{i=1}^{k}i^j$, so that
+$\sigma_j(k)-\sigma_j(k-1)=k^j$ for $k\ge1$ and $\sigma_j(0)=0$.
+
+\begin{lemma}\label{lem:P1}
+Let $p$ be a prime, $s\ge1$, $b\ge0$, and let $k\ge0$ be divisible by $p^b$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+\item If $(p-1)\nmid s$, then $p^b\mid\sum_{i=0}^{k-1}i^s$.
+\item In all cases $p^b\mid p\sum_{i=0}^{k-1}i^s$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Let $\Sigma=\sum_{x\bmod p^b}x^s$, which is well defined modulo $p^b$. Since
+$k$ is a multiple of $p^b$, $\sum_{i<k}i^s\equiv\frac k{p^b}\Sigma\pmod{p^b}$. Let
+$g$ be a primitive root modulo $p$; then $g$ is a unit modulo $p^b$, so $x\mapsto gx$
+permutes $\Z/p^b\Z$ and $(g^s-1)\Sigma\equiv0\pmod{p^b}$. As $(p-1)\nmid s$,
+$g^s\not\equiv1\pmod p$, so $g^s-1$ is a unit and $\Sigma\equiv0$.
+
+(b) Induction on $b$; $b=0$ is trivial. If $b\ge1$, write $k=pk'$ with
+$p^{b-1}\mid k'$. Then
+$\sum_{i<k}i^s=\sum_{r=0}^{p-1}\sum_{j<k'}(j+rk')^s=p\,T+k't$ with
+$T=\sum_{j<k'}j^s$ and some $t\in\Z$. Now $p^b\mid pk't$, and $p^{b-1}\mid pT$ by the
+induction hypothesis, so $p^b\mid p\cdot pT$.
+\end{proof}
+
+\begin{lemma}\label{lem:P2}
+For odd $e\ge1$ and $k\ge1$,
+$2\sigma_e(k)\equiv k^e+e\,k\sum_{i=0}^{k-1}i^{e-1}\pmod{k^2}$.
+\end{lemma}
+
+\begin{proof}
+$2\sigma_e(k)-k^e=\sum_{i=0}^{k-1}\bigl[i^e+(k-i)^e\bigr]$, and since $e$ is odd,
+$(k-i)^e\equiv-i^e+e\,k\,i^{e-1}\pmod{k^2}$.
+\end{proof}
+
+\begin{lemma}\label{lem:P3}
+For all $k\ge0$:
+\begin{enumerate}[label=\textup{(\Alph*)}]
+\item for odd $e\ge3$: \quad $k^2(k+1)^2\mid 2\den(B_{e-1})\,\sigma_e(k)$;
+\item for even $s\ge2$: \quad $k(k+1)\mid \den(B_s)\,\sigma_s(k)$;
+\item for odd $e\ge1$: \quad $k(k+1)\mid 2\,\sigma_e(k)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\gcd(k,k+1)=1$, it suffices to show the divisibility by the stated power of
+$p^b$ for each prime $p$ with $p^b\,\|\,k$ or $p^b\,\|\,k+1$, $b\ge1$.
+
+\emph{The factor $k$.} (B): $\sigma_s(k)=\sum_{i<k}i^s+k^s$. If $(p-1)\nmid s$,
+Lemma~\ref{lem:P1}(a) gives $v_p(\sigma_s(k))\ge b$. Otherwise
+Lemma~\ref{lem:P1}(b) gives $v_p(\sigma_s(k))\ge b-1$ and $p\mid\den(B_s)$
+by~\eqref{eq:vSC}. (C): Lemma~\ref{lem:P2} gives $k\mid2\sigma_e(k)$. (A): By
+Lemma~\ref{lem:P2} and $v_p(k^e)\ge3b$,
+\[
+v_p\bigl(2\sigma_e(k)\bigr)\ \ge\ \min\Bigl(2b,\ b+v_p\Bigl(\sum_{i<k}i^{e-1}\Bigr)\Bigr)\ \ge\ 2b-\varepsilon,
+\]
+where $\varepsilon=0$ if $(p-1)\nmid e-1$ and $\varepsilon=1$ otherwise, by
+Lemma~\ref{lem:P1} applied with $s=e-1$. If $p$ is odd and $\varepsilon=1$, then
+$p\mid\den(B_{e-1})$. If $p=2$, then $\varepsilon=1$, and
+$v_2\bigl(2\den(B_{e-1})\sigma_e(k)\bigr)=v_2\bigl(4\sigma_e(k)\bigr)\ge2b$
+because $2\,\|\,\den(B_{e-1})$.
+
+\emph{The factor $k+1$.} Write $\sigma_j(k)=\sigma_j(k+1)-(k+1)^j$. The
+previous paragraph applied to $k+1$ handles $\sigma_j(k+1)$, and $(k+1)^j$ is
+divisible by $(k+1)^2$ in case (A) (where $j=e\ge3$) and by $k+1$ in cases (B), (C).
+\end{proof}
+
+%======================================================================
+\section{Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:bala}}\label{sec:proof}
+%======================================================================
+
+\subsection{Cubes: parts (ii) and (iii)}
+Let $D=2$ if $w\ge3$ is odd and $D=\den(B_{w-2})$ if $w\ge4$ is even. By
+Lemma~\ref{lem:P3}(C), resp.~(B), applied with exponent $w-2$, we can write
+$g(k):=D\,\sigma_{w-2}(k)=k(k+1)\gamma_k$ with $\gamma_k\in\Z$ for $k\ge1$, and
+$\gamma_0=0$. Since
+$g(k)-g(k-1)=Dk^{w-2}$, the sum in Lemma~\ref{lem:C} equals
+$D\sum_{k\ge1}k^wG_k=D\,u_w(M)$. Hence $M^3$ and $n^3$ divide $D\,u_w(M)$, and so does
+$M^3n^3$ because $\gcd(M,n)=1$.
+
+\subsection{Fourth powers: part (i)}
+Let $w\ge5$ be odd, $e=w-2$ (odd, $\ge3$) and $D=2\den(B_{e-1})=2\den(B_{w-3})$.
+By Lemma~\ref{lem:P3}(A) and~(B) (the latter with $s=e-1$, using
+$\den(B_{e-1})\mid D$), the numbers
+\[
+\alpha_k=\frac{D\,\sigma_e(k)}{k^2(k+1)^2},\qquad
+\beta_k=\frac{D\,\sigma_{e-1}(k)}{k(k+1)}\qquad(k\ge1),\qquad\alpha_0=\beta_0=0,
+\]
+are integers. Put $\gamma_k=\beta_k-k\alpha_k\in\Z$.
+
+\emph{Step 1.} Apply Lemma~\ref{lem:T} with $f(k)=k^2\alpha_k$. Then
+$g(k)=D\sigma_e(k)$ and $g(k)-g(k-1)=Dk^e$, so the left side of~\eqref{eq:T} is
+$D\,u_w(M)$:
+\begin{equation}\label{eq:step1}
+D\,u_w(M)=2N\,X-N^2\,Y,\qquad
+X=\sum_kk^3(k+1)\,\alpha_kG_k,\qquad Y=\sum_kk^2\alpha_k\,G_k .
+\end{equation}
+By~(G2), $M^2$ and $n^2$ divide $Y$.
+
+\emph{Step 2.} Let
+$g_1(k)=k(k+1)\gamma_k=D\sigma_{e-1}(k)-D\sigma_e(k)/(k+1)$. For $k\ge1$, using
+$k\sigma_e(k)-(k+1)\sigma_e(k-1)=k^{e+1}-\sigma_e(k-1)$,
+\[
+g_1(k)-g_1(k-1)=Dk^{e-1}-\frac{D\sigma_e(k)}{k+1}+\frac{D\sigma_e(k-1)}{k}
+=\frac{D\bigl(k^e+\sigma_e(k-1)\bigr)}{k(k+1)}=\frac{D\sigma_e(k)}{k(k+1)}=k(k+1)\alpha_k .
+\]
+Hence $X=\sum_{k\ge1}k^2\bigl[g_1(k)-g_1(k-1)\bigr]G_k$, and Lemma~\ref{lem:C}
+shows that $M^3$ and $n^3$ divide $X$.
+
+\emph{Conclusion.} In~\eqref{eq:step1}, $NX$ is divisible by $n\cdot n^3$ and
+$N^2Y$ by $n^2\cdot n^2$, and likewise for $M$. So $n^4$ and $M^4$ divide
+$D\,u_w(M)$, and so does $M^4n^4$. \qed
+
+\begin{remark}\label{rem:local}
+The proof gives slightly more, prime by prime. Let $p^a\,\|\,n$ or
+$p^a\,\|\,M$. Then $p^{4a}\mid c_p\,u_w(M)$, with $c_p=1$ if $p$ is odd and
+$(p-1)\nmid w-3$, $c_p=p$ if $p$ is odd and $(p-1)\mid w-3$, and $c_2=4$. This is the
+form in which the result is formalized (Section~\ref{sec:lean}).
+\end{remark}
+
+\begin{proof}[Proof of Corollary~\ref{cor:bala}]
+Let $w=2m+1$, so $w-3=2m-2$. By~\eqref{eq:vSC},
+$2\den(B_{2m-2})=4\prod_{p\in P(m)}p$, which is coprime to any odd $n$ not
+divisible by an element of $P(m)$. Theorem~\ref{thm:main}(i) with $M=n-1$ gives
+$n^4\mid u_{2m+1}(n-1)$, and with $M$ itself odd it gives $M^4\mid u_{2m+1}(M)$.
+\end{proof}
+
+For $m=2$ the corollary is Bala's original conjecture: $P(2)=\{3\}$, so
+$n^4\mid u_5(n-1)$ for every $n\equiv\pm1\pmod6$.
+
+%======================================================================
+\section{Minimality: proof of Proposition~\ref{prop:min}}\label{sec:min}
+%======================================================================
+
+The prime case is known.
+
+\begin{proposition}[{\cite[Theorem~2]{Bajaj}}]\label{prop:prime}
+Let $p$ be an odd prime and $m\ge2$. Then $p^4\mid u_{2m+1}(p-1)$ if and only if
+$(p-1)\nmid 2m-2$ or $p\mid 2m-5$. More precisely,
+$u_{2m+1}(p-1)/p^3\equiv\delta\cdot\frac{5-2m}{2}\pmod p$ with $\delta=1$ if
+$(p-1)\mid2m-2$ and $\delta=0$ otherwise.
+\end{proposition}
+
+For $p\ge5$ we have verified this statement independently in Lean, in the
+equivalent form $u_w(p-1)/p^3\equiv\frac{w-6}{2}\,pB_{w-3}\pmod p$ for odd $w\ge5$,
+where $pB_{w-3}\equiv-\delta\pmod p$ by von Staudt--Clausen
+(Section~\ref{sec:lean}). For $p=3$ (where $\delta=1$ and $3\mid 2m-5$ if and
+only if $3\mid w$) it is also a direct computation, likewise verified in Lean. Since
+$u_w(2)=4\cdot9+2^w\cdot36=36(1+2^w)$, the lifting-the-exponent lemma gives
+\[
+v_3\bigl(u_w(2)\bigr)=2+v_3(2^w+1)=3+v_3(w)\qquad(w\text{ odd}),
+\]
+so $3^4\mid u_w(2)$ if and only if $3\mid w$.
+
+\begin{proof}[Proof of Proposition~\ref{prop:min}]
+(a) Let $p\in P(m)$, so $(p-1)\mid 2m-2$ and $\delta=1$. If $p\nmid 2m-5$,
+Proposition~\ref{prop:prime} gives $p^4\nmid u_{2m+1}(p-1)$.
+
+(b) For $2\le m\le100$ and each $p\in P(m)$ we evaluated
+$u_{2m+1}(n-1)\bmod n^4$ exactly for $n=p$ and, if necessary, $n=p^2$
+(script \texttt{scripts/a357512\_minimality.py}). A witness was found in every
+case. Since a witness $n=p^r$ is divisible by no prime other than $p$, every
+admissible set contains $p$; and $P(m)$ is admissible by Corollary~\ref{cor:bala}.
+\end{proof}
+
+The witnesses $n=p^2$ are needed exactly in the cases excluded in~(a). Examples are
+$n=9$ for $p=3$ when $3\mid 2m+1$ (for instance $m=4,7,10$), $n=25$ for $p=5$ (for
+instance $m=5,15,25,35$), and $n=49$ for $p=7$ (for instance $m=13,34$).
+
+\begin{remark}[optimality of the constant]
+The constant in Theorem~\ref{thm:main}(i) cannot be reduced for any odd $w\le201$:
+for $M=1$ we have $u_w(1)=4$, so $2^4\mid c\cdot4$ forces $4\mid c$; and if
+$(p-1)\mid w-3$ for an odd prime $p$, a witness $n=p^r$ from
+Proposition~\ref{prop:min}(b) (with $w=2m+1$) shows that $c$ must be divisible by
+$p$. Numerically, the constants in parts (ii) and (iii) are also best possible for
+$M\le60$ and $w\le25$. We have not proved this in general.
+\end{remark}
+
+\begin{remark}
+Bala's printed sets agree with $P(m)$ for $2\le m\le10$ except at $m=9$. There
+$(p-1)\mid16$ gives $P(9)=\{3,5,17\}$, and indeed $5^4\nmid u_{19}(4)$ and
+$17^4\nmid u_{19}(16)$ by Proposition~\ref{prop:prime}.
+\end{remark}
+
+%======================================================================
+\section{Formal verification}\label{sec:lean}
+%======================================================================
+
+The Lean~4 development is in the directory \texttt{lean/} of the repository
+accompanying this paper; it builds with Lean~4.34.0 and Mathlib~v4.34.0. The files are
+\texttt{Apery3}, \texttt{Bala357512Contig5}, \texttt{Apery3WRec},
+\texttt{Bala357512Core}, \texttt{PowSumDvd} and \texttt{Bala357512Sharp} for
+Sections~\ref{sec:G}--\ref{sec:proof}, and \texttt{PInt}, \texttt{Apery3Expand},
+\texttt{T1Expand}, \texttt{FaulhaberModP}, \texttt{Bala357512T1} and
+\texttt{Bala357512T1Three} for Section~\ref{sec:min}. The definitions are
+\[
+\texttt{G M k}=\tbinom Mk^2\tbinom{M+k}k^2\in\Z,\qquad
+\texttt{U w M}=\sum_{k\le M}k^w\,\texttt{G M k},
+\]
+and the headline statements are:
+
+\begin{itemize}[leftmargin=2em]
+\item \texttt{Bala357512Sharp.bala\_exact}: for $m\ge2$ and odd $n$ such that no
+prime $p$ with $(p-1)\mid 2m-2$ divides $n$, $n^4\mid\texttt{U}\,(2m+1)\,(n-1)$
+(Corollary~\ref{cor:bala}); \texttt{bala\_exact\_mirror} is the statement for
+$M^4\mid u_{2m+1}(M)$.
+\item \texttt{Bala357512Sharp.sharp\_fourth}: for odd $w\ge5$, $(M+1)^4$ and $M^4$
+divide $C(w)\,u_w(M)$, where $C(w)=2\prod\{p\text{ prime}:(p-1)\mid w-3\}$
+(Theorem~\ref{thm:main}(i)).
+\item \texttt{cube\_odd}: $(M+1)^3$ and $M^3$ divide $2u_w(M)$ for odd $w\ge3$;
+\texttt{cube\_all}: $(M+1)^3$ and $M^3$ divide $C'(w)\,u_w(M)$ for all $w\ge3$, where
+$C'(w)=\prod\{p\text{ prime}:(p-1)\mid w-2\}$ (Theorem~\ref{thm:main}(ii),(iii)).
+\item \texttt{nonexc\_fourth}, \texttt{exc\_fourth}, \texttt{two\_fourth}: the
+$p$-local statements of Remark~\ref{rem:local}.
+\item \texttt{bala\_a357512'}: $n^4\mid u_5(n-1)$ for $n\equiv\pm1\pmod 6$.
+\item \texttt{Bala357512T1.T1\_cor}: for primes $p\ge5$ and odd $w\ge5$,
+$p^4\mid u_w(p-1)\iff(p-1)\nmid w-3$ or $p\mid w-6$
+(Proposition~\ref{prop:prime} with $w=2m+1$), derived from \texttt{T1}, the
+congruence $u_w(p-1)/p^3\equiv\frac{w-6}2\,p\,B_{w-3}\pmod p$ with Mathlib's
+Bernoulli numbers.
+\item \texttt{Apery3.three\_pow\_four\_dvd\_iff} (file \texttt{Bala357512T1Three}): $3^4\mid u_w(2)\iff
+3\mid w$ for odd $w$.
+\end{itemize}
+
+The constants $C(w)$, $C'(w)$ are stated as explicit products of primes. Their
+equality with $2\den(B_{w-3})$ and $\den(B_{w-2})$ is the von Staudt--Clausen
+theorem, which is not part of these formal statements; the corollary
+\texttt{bala\_exact} does not depend on it. Likewise the Lean statements give the
+divisibility by $M^k$ and by $(M+1)^k$ separately; their product follows because
+$\gcd(M,M+1)=1$. The command
+\texttt{lake env lean Axioms.lean} prints the axioms of each headline theorem; all
+of them depend only on \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. In addition, every identity and divisibility used in
+Sections~\ref{sec:G}--\ref{sec:proof} was checked exactly by computer for $M\le70$
+and odd $w\le25$ (\texttt{scripts/a357512\_sharp\_proof\_check.py}); part~(iii)
+is covered by the Lean proof.
+
+\subsection*{Dates}
+The proof of Theorem~\ref{thm:main} and its Lean formalization were completed on
+9~November~2026 in the author's private working files, and first made public with
+this paper in December~2026. The results of~\cite{Bajaj} and~\cite{OMA} described
+in the introduction were obtained independently.
+
+%======================================================================
+{\sloppy
+\begin{thebibliography}{99}
+%======================================================================
+
+\bibitem{Bajaj}
+\texttt{rbajaj5}, \emph{Ap\'ery odd moments at the prime boundary}, note
+\texttt{related-results/\allowbreak AperyOddMomentPrimeClassification.md} in the GitHub repository
+\texttt{rbajaj5/a183068-supercongruence} (first version 30 July 2026, composite case
+for $m=2$ added 12 August 2026), \url{https://github.com/rbajaj5/a183068-supercongruence}.
+
+\bibitem{IR}
+K.~Ireland and M.~Rosen, \emph{A Classical Introduction to Modern Number Theory},
+2nd ed., Graduate Texts in Mathematics \textbf{84}, Springer, New York, 1990.
+
+\bibitem{Mathlib}
+The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the
+9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020),
+367--381, \url{https://doi.org/10.1145/3372885.3373824}.
+
+\bibitem{OMA}
+\texttt{draonbioetl}, \emph{Proof of oeis-a357512}, pull request \#61519 in
+the GitHub repository \texttt{lefttosolve2/open-math-agents}, merged 29 November 2026,
+\url{https://github.com/lefttosolve2/open-math-agents/pull/61519}.
+
+\bibitem{OEIS-A005259}
+OEIS Foundation Inc., \emph{The On-Line Encyclopedia of Integer Sequences},
+Sequence A005259, \url{https://oeis.org/A005259}.
+
+\bibitem{OEIS-A357510}
+P.~Bala, Sequence A357510 (2022), in \emph{The On-Line Encyclopedia of Integer
+Sequences}, \url{https://oeis.org/A357510}.
+
+\bibitem{OEIS-A357512}
+P.~Bala, Sequence A357512 (2022), in \emph{The On-Line Encyclopedia of Integer
+Sequences}, \url{https://oeis.org/A357512}.
+
+\end{thebibliography}
+}
+
+\end{document}
